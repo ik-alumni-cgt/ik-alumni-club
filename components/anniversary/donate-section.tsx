@@ -1,7 +1,7 @@
 import { AnniversaryCard } from "@/components/anniversary/anniversary-card"
 
-// 外部クラウドファンディングの URL が決まったらここに設定する（null の間は Coming Soon を表示）
-const DONATE_URL: string | null = null
+// 外部クラウドファンディングの URL（null にすると Coming Soon を表示）
+const DONATE_URL: string | null = "https://camp-fire.jp/projects/989859/view"
 
 export function DonateSection() {
   return (
