@@ -8,14 +8,19 @@ export function DonateSection() {
     <div className="max-w-3xl mx-auto">
       <AnniversaryCard>
         {DONATE_URL ? (
-          <a
-            href={DONATE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block text-base md:text-lg tracking-widest text-white border border-[#c9a227] rounded-full px-10 py-4 hover:bg-white/10 transition-colors"
-          >
-            支援する
-          </a>
+          <>
+            <p className="text-sm md:text-base leading-relaxed md:leading-loose text-white text-left mb-8">
+              IK ALUMNI CGT設立5周年を記念し、カラーガードのみのホール開催という異例の試みに挑戦します。照明・演出にこだわり、これまで体験したことのないようなコンサートを実現したいです。
+            </p>
+            <a
+              href={DONATE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block text-base md:text-lg tracking-widest text-white border border-[#c9a227] rounded-full px-10 py-4 hover:bg-white/10 transition-colors"
+            >
+              支援する
+            </a>
+          </>
         ) : (
           <p
             className="text-2xl md:text-4xl font-bold tracking-widest text-white py-8"
