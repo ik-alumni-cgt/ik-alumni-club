@@ -273,6 +273,7 @@ export function AccountForm({
                   <SelectContent>
                     <SelectItem value="member">会員</SelectItem>
                     <SelectItem value="officer">役員</SelectItem>
+                    <SelectItem value="goods_staff">グッズ担当</SelectItem>
                     <SelectItem value="admin">管理者</SelectItem>
                   </SelectContent>
                 </Select>
