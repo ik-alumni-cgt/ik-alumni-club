@@ -20,6 +20,7 @@ import * as pastEventSchema from './schemas/past-events';
 import * as profileMemberSchema from './schemas/profile-members';
 import * as heroSlideSchema from './schemas/hero-slides';
 import * as editorInviteSchema from './schemas/editor-invites';
+import * as goodsSchema from './schemas/goods';
 
 config({ path: '.env' });
 
@@ -46,5 +47,6 @@ export const db = drizzle({
         ...profileMemberSchema,
         ...heroSlideSchema,
         ...editorInviteSchema,
+        ...goodsSchema,
     },
 });

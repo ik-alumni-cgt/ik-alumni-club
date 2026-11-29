@@ -246,6 +246,27 @@
       "when": 1784543592582,
       "tag": "0034_needy_pride",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794919801359,
+      "tag": "0035_goods_preorder",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794921057227,
+      "tag": "0036_goods_color",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1794976973642,
+      "tag": "0037_goods_stock",
+      "breakpoints": true
     }
   ]
 }

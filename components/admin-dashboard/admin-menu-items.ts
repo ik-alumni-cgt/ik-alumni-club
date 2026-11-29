@@ -18,6 +18,7 @@ import {
   MessageSquare,
   ShieldCheck,
   UserPlus,
+  ShoppingBag,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -121,6 +122,16 @@ export const otherItems: MenuItem[] = [
     title: "スポンサー管理",
     icon: Building2,
     url: "/admin/sponsors",
+  },
+  {
+    title: "グッズ管理",
+    icon: ShoppingBag,
+    url: "/admin/goods",
+  },
+  {
+    title: "グッズ事前購入（申込・受け渡し）",
+    icon: ClipboardList,
+    url: "/goods-staff/preorders",
   },
   {
     title: "お問い合わせ",

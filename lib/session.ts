@@ -53,6 +53,24 @@ export const verifyOfficer = async() => {
 }
 
 /**
+ * グッズ事前購入の運営権限（admin またはグッズ担当）
+ */
+export const verifyGoodsStaff = async() => {
+  const session = await verifySession();
+  const userId = session.user.id;
+
+  const member = await db.query.members.findFirst({
+    where: eq(members.userId, userId),
+  });
+
+  if (!member || (member.role !== "admin" && member.role !== "goods_staff")) {
+    throw new Error("グッズ担当の権限が必要です");
+  }
+
+  return { userId, memberId: member.id, member };
+}
+
+/**
  * アクティブな会員であることを確認
  * status === 'active' の場合のみアクセス可能
  */

@@ -471,3 +471,134 @@ export async function sendPaymentCompletedNotificationEmail({
 
   return data;
 }
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+/**
+ * グッズ事前購入の受付完了メール（QR コード付き）を申込者に送信
+ * 決済は行わないため、支払いは当日会場である旨を明記する
+ */
+export async function sendGoodsPreorderConfirmationEmail({
+  name,
+  email,
+  receiptNumber,
+  items,
+  total,
+  qrPng,
+  contactUrl,
+}: {
+  name: string;
+  email: string;
+  receiptNumber: string;
+  items: {
+    productName: string;
+    size: string | null;
+    color: string | null;
+    quantity: number;
+    unitPrice: number;
+  }[];
+  total: number;
+  qrPng: Buffer;
+  contactUrl: string;
+}) {
+  const resend = getResendClient();
+
+  if (!resend) {
+    console.log("=".repeat(50));
+    console.log("Goods Preorder Confirmation Email (Development Mode)");
+    console.log("=".repeat(50));
+    console.log(`To: ${email}`);
+    console.log(`Receipt Number: ${receiptNumber}`);
+    console.log("=".repeat(50));
+    return { id: "dev-mode" };
+  }
+
+  const rows = items
+    .map(
+      (item) => `
+      <tr>
+        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${escapeHtml(item.productName)}${[item.color, item.size].filter(Boolean).length > 0 ? `（${[item.color, item.size].filter(Boolean).map((v) => escapeHtml(v as string)).join(" / ")}）` : ""}</td>
+        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0; text-align: right;">${item.quantity} 点</td>
+        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0; text-align: right;">${(item.unitPrice * item.quantity).toLocaleString("ja-JP")} 円</td>
+      </tr>`
+    )
+    .join("");
+
+  const { data, error } = await resend.emails.send({
+    from: `${FROM_NAME} <${FROM_EMAIL}>`,
+    to: email,
+    subject: "【IK ALUMNI CLUB】グッズ事前購入を受け付けました",
+    attachments: [
+      {
+        filename: "qrcode.png",
+        content: qrPng,
+        contentId: "goods-qrcode",
+      },
+    ],
+    html: `
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <div style="background-color: #f8f9fa; padding: 30px; border-radius: 8px;">
+    <h1 style="color: #1a1a1a; font-size: 24px; margin-bottom: 20px; text-align: center;">
+      グッズ事前購入を受け付けました
+    </h1>
+
+    <p style="margin-bottom: 20px;">${escapeHtml(name)} 様</p>
+
+    <p style="margin-bottom: 20px;">
+      以下の内容で受け付けました。<br>
+      お支払いは当日、会場でお願いします。当日は、下の QR コードまたは受付番号をスタッフにお見せください。
+    </p>
+
+    <div style="background-color: #fff; padding: 16px; border-radius: 4px; border: 1px solid #e0e0e0; text-align: center; margin-bottom: 20px;">
+      <p style="margin: 0 0 8px;">受付番号</p>
+      <p style="font-size: 28px; font-weight: bold; letter-spacing: 4px; margin: 0 0 16px;">${escapeHtml(receiptNumber)}</p>
+      <img src="cid:goods-qrcode" alt="受け渡し用 QR コード" width="200" height="200" style="display: block; margin: 0 auto;">
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
+      ${rows}
+      <tr>
+        <td style="padding: 8px 12px; font-weight: bold;" colspan="2">合計（当日お支払い）</td>
+        <td style="padding: 8px 12px; font-weight: bold; text-align: right;">${total.toLocaleString("ja-JP")} 円</td>
+      </tr>
+    </table>
+
+    <p style="margin: 20px 0;">
+      内容の変更やキャンセルは、<a href="${escapeHtml(contactUrl)}">お問い合わせフォーム</a>からご連絡ください。
+    </p>
+
+    <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 30px 0;">
+
+    <p style="font-size: 12px; color: #999; text-align: center;">
+      このメールに心当たりがない場合は、お手数ですが破棄してください。<br>
+      このメールは自動送信されています。返信いただいてもお答えできませんのでご了承ください。
+    </p>
+
+    <p style="font-size: 12px; color: #999; text-align: center; margin-top: 20px;">
+      IK ALUMNI CLUB
+    </p>
+  </div>
+</body>
+</html>
+    `,
+  });
+
+  if (error) {
+    console.error("Failed to send goods preorder confirmation email:", error);
+    throw new Error("受付完了メールの送信に失敗しました");
+  }
+
+  return data;
+}

@@ -20,6 +20,8 @@ const publicRoutes = [
   "/register/auth",
   "/sponsor-form",
   "/goods/thank-you",
+  // グッズ一覧と事前購入（未ログインでも申込できる）。/goods-staff は前方一致しないので非公開のまま
+  "/goods",
   "/migrate-login",
   "/migrate-login/callback",
   "/forgot-password",
