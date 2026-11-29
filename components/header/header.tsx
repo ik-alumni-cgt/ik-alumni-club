@@ -78,6 +78,7 @@ const WHITE_BACKGROUND_PATHS = [
   "/information",
   "/schedule",
   "/past-events",
+  "/goods",
 ];
 
 export function Header() {
