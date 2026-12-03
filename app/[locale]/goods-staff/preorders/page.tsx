@@ -60,7 +60,10 @@ export default async function GoodsPreordersPage({
                 <td className="p-3">{preorder.phone}</td>
                 <td className="p-3 text-right">
                   {formatYen(
-                    preorder.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
+                    preorder.items.reduce(
+                      (sum, item) => sum + item.unitPrice * item.quantity,
+                      preorder.donationAmount
+                    )
                   )}
                 </td>
                 <td className="p-3">{preorderStatusLabel[preorder.status]}</td>

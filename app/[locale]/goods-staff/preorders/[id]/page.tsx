@@ -76,9 +76,15 @@ export default async function GoodsPreorderDetailPage({
             <span>{formatYen(item.unitPrice * item.quantity)}</span>
           </li>
         ))}
+        {preorder.donationAmount > 0 && (
+          <li className="flex justify-between p-3">
+            <span>Donation（寄付）</span>
+            <span>{formatYen(preorder.donationAmount)}</span>
+          </li>
+        )}
         <li className="flex justify-between p-3 font-semibold">
           <span>合計（当日お支払い）</span>
-          <span>{formatYen(total)}</span>
+          <span>{formatYen(total + preorder.donationAmount)}</span>
         </li>
       </ul>
 

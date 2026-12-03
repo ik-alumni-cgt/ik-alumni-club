@@ -59,11 +59,18 @@ export default async function GoodsPreorderCompletePage({
           </li>
         ))}
       </ul>
+      {preorder.donationAmount > 0 && (
+        <p className="text-right text-sm">Donation: {formatYen(preorder.donationAmount)}</p>
+      )}
       <p className="mb-8 text-right font-semibold">
-        {t("total")}: {formatYen(total)}
+        {t("total")}: {formatYen(total + preorder.donationAmount)}
       </p>
 
-      <p className="mb-4 text-sm">{t("changeNote")}</p>
+      <ul className="mb-4 list-disc space-y-2 pl-5 text-sm leading-relaxed">
+        <li>{t("noticePayment")}</li>
+        <li>{t("noticeAbsence")}</li>
+        <li>{t("changeNote")}</li>
+      </ul>
       <div className="flex gap-4 text-sm">
         <Link href="/contact" className="underline">
           {t("toContact")}

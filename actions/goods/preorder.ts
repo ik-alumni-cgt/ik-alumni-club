@@ -192,6 +192,7 @@ export async function createGoodsPreorder(
             name: data.name,
             email: data.email,
             phone: data.phone,
+            donationAmount: data.donationAmount,
             agreedAt: new Date(),
           })
           .returning({ id: goodsPreorders.id });
@@ -220,6 +221,7 @@ export async function createGoodsPreorder(
       receiptNumber,
       items: itemRows,
       total,
+      donationAmount: data.donationAmount,
       qrPng,
       contactUrl: `${getBaseURL()}/contact`,
     });
@@ -365,7 +367,12 @@ export async function updateGoodsPreorder(
   await db.transaction(async (tx) => {
     await tx
       .update(goodsPreorders)
-      .set({ name: data.name, email: data.email, phone: data.phone })
+      .set({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        donationAmount: data.donationAmount,
+      })
       .where(eq(goodsPreorders.id, id));
 
     for (const row of data.items) {

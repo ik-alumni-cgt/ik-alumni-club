@@ -78,6 +78,12 @@ const preorderApplicantSchema = z.object({
     .regex(/^[0-9+\-() ]{8,20}$/, "電話番号の形式が正しくありません"),
 });
 
+const donationAmountSchema = z
+  .number("寄付額は数値で入力してください")
+  .int("寄付額は整数で入力してください")
+  .min(0, "寄付額は0以上で入力してください")
+  .max(1000000, "寄付額が大きすぎます");
+
 const preorderItemSchema = z.object({
   productId: z.string().min(1),
   size: z.string().nullable(),
@@ -92,6 +98,7 @@ const preorderItemSchema = z.object({
 export const goodsPreorderSchema = preorderApplicantSchema.extend({
   agreed: z.literal(true, "当日受け取りへの同意が必要です"),
   items: z.array(preorderItemSchema).min(1, "商品を1つ以上選択してください").max(50),
+  donationAmount: donationAmountSchema,
   turnstileToken: z.string().min(1, "確認が完了していません"),
 });
 
@@ -99,6 +106,7 @@ export type GoodsPreorderData = z.infer<typeof goodsPreorderSchema>;
 
 // 管理者による申込内容の変更
 export const goodsPreorderUpdateSchema = preorderApplicantSchema.extend({
+  donationAmount: donationAmountSchema,
   items: z
     .array(
       z.object({

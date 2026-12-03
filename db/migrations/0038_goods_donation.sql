@@ -1,0 +1,1 @@
+ALTER TABLE "goods_preorders" ADD COLUMN "donation_amount" integer DEFAULT 0 NOT NULL;

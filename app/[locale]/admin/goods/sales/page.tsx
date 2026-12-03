@@ -1,10 +1,10 @@
-import { getGoodsSales } from "@/data/goods";
+import { getGoodsDonationTotal, getGoodsSales } from "@/data/goods";
 import { formatYen } from "@/lib/goods-utils";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminGoodsSalesPage() {
-  const sales = await getGoodsSales();
+  const [sales, donationTotal] = await Promise.all([getGoodsSales(), getGoodsDonationTotal()]);
   const totalAmount = sales.reduce((sum, row) => sum + row.amount, 0);
   const totalQuantity = sales.reduce((sum, row) => sum + row.quantity, 0);
 
@@ -25,6 +25,11 @@ export default async function AdminGoodsSalesPage() {
       <p className="text-2xl font-semibold">
         {formatYen(totalAmount)}
         <span className="ml-2 text-sm font-normal text-muted-foreground">{totalQuantity} 点</span>
+      </p>
+
+      <p className="text-sm">
+        寄付（Donation、グッズの売上とは別）: {formatYen(donationTotal)} / 受け取り合計:{" "}
+        {formatYen(totalAmount + donationTotal)}
       </p>
 
       <section className="space-y-2">
