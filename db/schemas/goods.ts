@@ -112,6 +112,8 @@ export const goodsPreorders = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     phone: text("phone").notNull(),
+    // 任意の寄付額（円）。グッズの売上とは分けて集計する
+    donationAmount: integer("donation_amount").notNull().default(0),
     agreedAt: timestamp("agreed_at").notNull(),
     status: goodsPreorderStatusEnum("status").notNull().default("received"),
     deliveredAt: timestamp("delivered_at"),

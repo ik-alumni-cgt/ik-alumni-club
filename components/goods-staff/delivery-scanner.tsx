@@ -171,7 +171,12 @@ export function DeliveryScanner() {
               </li>
             ))}
           </ul>
-          <p className="text-right font-semibold">お支払い（当日）: {formatYen(total)}</p>
+          {preorder.donationAmount > 0 && (
+            <p className="text-right text-sm">Donation: {formatYen(preorder.donationAmount)}</p>
+          )}
+          <p className="text-right font-semibold">
+            お支払い（当日）: {formatYen(total + preorder.donationAmount)}
+          </p>
 
           {preorder.status === "received" && (
             <Button className="w-full" size="lg" onClick={handleDeliver} disabled={isBusy}>

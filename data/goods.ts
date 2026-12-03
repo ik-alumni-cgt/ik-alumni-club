@@ -224,3 +224,14 @@ export const getStockStatusByProduct = async (
   }
   return result;
 };
+
+/**
+ * 受け渡し済みの申込の寄付額の合計（グッズの売上とは分けて表示する）
+ */
+export const getGoodsDonationTotal = async () => {
+  const [row] = await db
+    .select({ amount: sql<number>`coalesce(sum(${goodsPreorders.donationAmount}), 0)::int` })
+    .from(goodsPreorders)
+    .where(eq(goodsPreorders.status, "delivered"));
+  return row.amount;
+};
