@@ -490,6 +490,7 @@ export async function sendGoodsPreorderConfirmationEmail({
   receiptNumber,
   items,
   total,
+  donationAmount,
   qrPng,
   contactUrl,
 }: {
@@ -504,6 +505,7 @@ export async function sendGoodsPreorderConfirmationEmail({
     unitPrice: number;
   }[];
   total: number;
+  donationAmount: number;
   qrPng: Buffer;
   contactUrl: string;
 }) {
@@ -558,7 +560,7 @@ export async function sendGoodsPreorderConfirmationEmail({
 
     <p style="margin-bottom: 20px;">
       以下の内容で受け付けました。<br>
-      お支払いは当日、会場でお願いします。当日は、下の QR コードまたは受付番号をスタッフにお見せください。
+      お支払いは当日、会場で現金またはPayPayでお願いします。当日は、下の QR コードまたは受付番号をスタッフにお見せください。
     </p>
 
     <div style="background-color: #fff; padding: 16px; border-radius: 4px; border: 1px solid #e0e0e0; text-align: center; margin-bottom: 20px;">
@@ -569,15 +571,25 @@ export async function sendGoodsPreorderConfirmationEmail({
 
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
       ${rows}
+      ${
+        donationAmount > 0
+          ? `<tr>
+        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;" colspan="2">Donation（ご寄付）</td>
+        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0; text-align: right;">${donationAmount.toLocaleString("ja-JP")} 円</td>
+      </tr>`
+          : ""
+      }
       <tr>
         <td style="padding: 8px 12px; font-weight: bold;" colspan="2">合計（当日お支払い）</td>
-        <td style="padding: 8px 12px; font-weight: bold; text-align: right;">${total.toLocaleString("ja-JP")} 円</td>
+        <td style="padding: 8px 12px; font-weight: bold; text-align: right;">${(total + donationAmount).toLocaleString("ja-JP")} 円</td>
       </tr>
     </table>
 
-    <p style="margin: 20px 0;">
-      内容の変更やキャンセルは、<a href="${escapeHtml(contactUrl)}">お問い合わせフォーム</a>からご連絡ください。
-    </p>
+    <ul style="margin: 20px 0; padding-left: 20px;">
+      <li>当日、現金またはPayPayでお支払いのうえ受け取れない場合は、原則として注文しないでください。</li>
+      <li>万が一、当日来られなくなった場合は、必ずご連絡ください。</li>
+      <li>内容の変更やキャンセル、ご連絡は、<a href="${escapeHtml(contactUrl)}">お問い合わせフォーム</a>からお願いします。</li>
+    </ul>
 
     <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 30px 0;">
 

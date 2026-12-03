@@ -64,7 +64,7 @@
   },
   "Goods": {
     "title": "GOODS",
-    "intro": "Pre-order goods to pay for and pick up at the venue on the day. No payment is made through this form.",
+    "intro": "Pre-order goods to pay for and pick up at the venue on the day. No payment is made through this form. We accept cash or PayPay.",
     "deadline": "Deadline",
     "closed": "Pre-orders are closed",
     "preparing": "Coming soon",
@@ -88,7 +88,7 @@
     "errorGeneric": "Failed to submit. Please try again later",
     "completeTitle": "Your pre-order has been received",
     "receiptNumber": "Receipt number",
-    "payOnDay": "Please pay at the venue on the day.",
+    "payOnDay": "Please pay at the venue on the day by cash or PayPay.",
     "qrNote": "On the day, show this QR code or the receipt number to the staff.",
     "emailNote": "We also sent the details by email. If it does not arrive, please check your spam folder.",
     "items": "Order details",
@@ -114,6 +114,14 @@
     "cartSubtotal": "Subtotal",
     "soldOut": "Sold out",
     "remainingLabel": "{count} left",
-    "stockOver": "Only {count} left in stock"
+    "stockOver": "Only {count} left in stock",
+    "itemsTotal": "Items total",
+    "donationLead": "If you like, please consider a donation. You can also add the difference to pay a round amount (optional).",
+    "donationAmount": "Donation amount",
+    "yenUnit": "JPY",
+    "roundUp": "Round up to {price} JPY",
+    "noticePayment": "If you cannot pay by cash or PayPay and pick up on the day, please do not order.",
+    "noticeAbsence": "If you become unable to come on the day, please be sure to contact us.",
+    "noticeContact": "Contact:"
   }
 }

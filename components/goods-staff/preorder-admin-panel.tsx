@@ -40,6 +40,7 @@ export function PreorderAdminPanel({ preorder, sizesByProduct, colorsByProduct }
   const [name, setName] = useState(preorder.name);
   const [email, setEmail] = useState(preorder.email);
   const [phone, setPhone] = useState(preorder.phone);
+  const [donation, setDonation] = useState(String(preorder.donationAmount));
   const [items, setItems] = useState<ItemState[]>(
     preorder.items.map((item) => ({
       id: item.id,
@@ -60,6 +61,7 @@ export function PreorderAdminPanel({ preorder, sizesByProduct, colorsByProduct }
         name,
         email,
         phone,
+        donationAmount: Math.max(0, Math.floor(Number(donation) || 0)),
         items: items
           .filter((item) => !item.removed)
           .map(({ id, size, color, quantity }) => ({ id, size, color, quantity })),
@@ -196,6 +198,18 @@ export function PreorderAdminPanel({ preorder, sizesByProduct, colorsByProduct }
               );
             })}
           </ul>
+
+          <div className="space-y-1">
+            <Label htmlFor="po-donation">寄付額（円）</Label>
+            <Input
+              id="po-donation"
+              type="number"
+              min={0}
+              className="w-32"
+              value={donation}
+              onChange={(e) => setDonation(e.target.value)}
+            />
+          </div>
 
           <div className="flex flex-wrap gap-2">
             <Button onClick={handleSave} disabled={isBusy}>

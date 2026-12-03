@@ -64,7 +64,7 @@
   },
   "Goods": {
     "title": "GOODS",
-    "intro": "当日、会場でお支払い・お受け取りいただくグッズの事前購入です。この申込では、お支払いは発生しません。",
+    "intro": "当日、会場でお支払い・お受け取りいただくグッズの事前購入です。この申込では、お支払いは発生しません。お支払い方法は、現金またはPayPayです。",
     "deadline": "受付締切",
     "closed": "受付を終了しました",
     "preparing": "準備中",
@@ -88,7 +88,7 @@
     "errorGeneric": "申込に失敗しました。時間をおいて再度お試しください",
     "completeTitle": "受付が完了しました",
     "receiptNumber": "受付番号",
-    "payOnDay": "お支払いは当日、会場でお願いします。",
+    "payOnDay": "お支払いは当日、会場で現金またはPayPayでお願いします。",
     "qrNote": "当日は、この QR コードまたは受付番号をスタッフにお見せください。",
     "emailNote": "受付内容をメールでもお送りしました。届かない場合は、迷惑メールフォルダをご確認ください。",
     "items": "申込内容",
@@ -114,6 +114,14 @@
     "cartSubtotal": "小計",
     "soldOut": "売り切れ",
     "remainingLabel": "残り{count}点",
-    "stockOver": "在庫は残り{count}点です"
+    "stockOver": "在庫は残り{count}点です",
+    "itemsTotal": "商品合計",
+    "donationLead": "よろしければご寄付をお願いします。端数分を追加して、きりのよい金額でお支払いいただくこともできます（任意）。",
+    "donationAmount": "寄付額",
+    "yenUnit": "円",
+    "roundUp": "{price}円に切り上げる",
+    "noticePayment": "当日、現金またはPayPayでお支払いのうえ受け取れない場合は、原則として注文しないでください。",
+    "noticeAbsence": "万が一、当日来られなくなった場合は、必ずご連絡ください。",
+    "noticeContact": "ご連絡先:"
   }
 }

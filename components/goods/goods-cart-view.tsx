@@ -28,6 +28,9 @@ export type CartProduct = {
   stocks: StockStatus[];
 };
 
+// 端数を切り上げる単位（円）
+const ROUND_UP_UNIT = 1000;
+
 type Props = {
   products: CartProduct[];
 };
@@ -41,6 +44,7 @@ export function GoodsCartView({ products }: Props) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const [donationInput, setDonationInput] = useState("");
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileKey, setTurnstileKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -74,6 +78,10 @@ export function GoodsCartView({ products }: Props) {
     return isAvailable(line) && !isOverStock(line) ? sum + (product?.price ?? 0) * line.quantity : sum;
   }, 0);
 
+  const donationAmount = Math.max(0, Math.floor(Number(donationInput) || 0));
+  // 商品の合計を、次の区切りまで引き上げるために必要な額。ちょうどの場合は 0
+  const roundUpAmount = (ROUND_UP_UNIT - (total % ROUND_UP_UNIT)) % ROUND_UP_UNIT;
+
   const resetTurnstile = () => {
     setTurnstileToken(null);
     setTurnstileKey((key) => key + 1);
@@ -102,6 +110,7 @@ export function GoodsCartView({ products }: Props) {
         color: line.color,
         quantity: line.quantity,
       })),
+      donationAmount,
       turnstileToken,
     });
     if (!parsed.success) {
@@ -217,8 +226,38 @@ export function GoodsCartView({ products }: Props) {
             );
           })}
         </ul>
-        <p className="text-right font-semibold">
-          {t("total")}: {t("price", { price: total.toLocaleString("ja-JP") })}
+        <p className="text-right">
+          {t("itemsTotal")}: {t("price", { price: total.toLocaleString("ja-JP") })}
+        </p>
+
+        <div className="space-y-3 rounded-md border p-4">
+          <h2 className="font-semibold">Donation</h2>
+          <p className="text-sm leading-relaxed">{t("donationLead")}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              className="w-32"
+              placeholder="0"
+              aria-label={t("donationAmount")}
+              value={donationInput}
+              onChange={(event) => setDonationInput(event.target.value)}
+            />
+            <span className="text-sm">{t("yenUnit")}</span>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={roundUpAmount === 0}
+              onClick={() => setDonationInput(String(roundUpAmount))}
+            >
+              {t("roundUp", { price: (total + roundUpAmount).toLocaleString("ja-JP") })}
+            </Button>
+          </div>
+        </div>
+
+        <p className="text-right text-lg font-semibold">
+          {t("total")}: {t("price", { price: (total + donationAmount).toLocaleString("ja-JP") })}
         </p>
         <Link href="/goods" className="inline-block text-sm underline">
           {t("continueShopping")}
@@ -267,6 +306,18 @@ export function GoodsCartView({ products }: Props) {
           </Label>
         </div>
       </section>
+
+      <ul className="list-disc space-y-2 rounded-md bg-muted p-4 pl-8 text-sm leading-relaxed">
+        <li>{t("noticePayment")}</li>
+        <li>{t("noticeAbsence")}</li>
+        <li>
+          {t("noticeContact")}{" "}
+          {/* 入力内容が消えないように、別タブで開く */}
+          <a href="/contact" target="_blank" rel="noopener noreferrer" className="underline">
+            {t("toContact")}
+          </a>
+        </li>
+      </ul>
 
       <TurnstileWidget key={turnstileKey} onToken={setTurnstileToken} />
 
