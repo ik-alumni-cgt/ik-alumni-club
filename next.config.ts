@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // 紙のチケット(PDF)の日本語フォントを、サーバーレスの実行環境に同梱する(実行時に、ファイルとして読むため)
+  outputFileTracingIncludes: {
+    "/**/ticket-admin/**": ["./lib/ticket/paper-ticket/fonts/**"],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '100mb', // Server Actionsのボディサイズ制限
@@ -45,6 +49,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // チケットのサブドメイン(ticket.)のトップは、申込の入口へ
+      { source: "/", has: [{ type: "host" as const, value: "ticket\\..+" }], destination: "/ticket", permanent: false },
       // 旧サービス名 Cheerly は YOURFLAG に統合。配布済み資料・QRコード（/cheerly）を維持。
       {
         source: '/cheerly',

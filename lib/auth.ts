@@ -19,6 +19,8 @@ const stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 
 export const auth = betterAuth({
 	baseURL: getBaseURL(),
+  // チケット用のサブドメイン(ticket.)の画面からのログインを許可する
+  trustedOrigins: process.env.TICKET_APP_URL ? [process.env.TICKET_APP_URL.replace(/\/$/, "")] : [],
   database: drizzleAdapter(db, {
     provider: "pg",
     usePlural: true,
