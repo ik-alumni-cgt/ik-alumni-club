@@ -17,10 +17,11 @@ export const goodsProductSchema = z.object({
     .trim()
     .min(1, "商品名を入力してください")
     .max(100, "商品名は100文字以内で入力してください"),
+  // 本文（エディタの HTML。画像は URL で持つ）
   description: z
     .string()
     .trim()
-    .max(2000, "説明は2000文字以内で入力してください")
+    .max(50000, "本文が長すぎます")
     .nullable(),
   // 未定の間は null
   price: z

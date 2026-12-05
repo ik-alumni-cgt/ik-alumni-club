@@ -16,7 +16,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useGoodsCart } from "@/components/goods/goods-cart-provider";
-import { isProductSoldOut, variantKey, type StockStatus } from "@/lib/goods-utils";
+import {
+  isProductSoldOut,
+  toDescriptionHtml,
+  variantKey,
+  type StockStatus,
+} from "@/lib/goods-utils";
+import { BlogContent } from "@/components/blog/blog-content";
 import type { GoodsProductWithImages } from "@/types/goods";
 
 type Props = {
@@ -116,9 +122,6 @@ export function GoodsProductDetail({ product, isAccepting, stocks }: Props) {
           </p>
         </div>
 
-        {product.description && (
-          <p className="whitespace-pre-wrap text-sm leading-relaxed">{product.description}</p>
-        )}
 
         {orderable ? (
           <div className="space-y-4">
@@ -197,6 +200,12 @@ export function GoodsProductDetail({ product, isAccepting, stocks }: Props) {
           {t("detailBack")}
         </Link>
       </div>
+
+      {product.description && (
+        <div className="prose max-w-none break-words md:col-span-2 [&_a]:underline [&_img]:h-auto [&_img]:max-w-full">
+          <BlogContent html={toDescriptionHtml(product.description)} />
+        </div>
+      )}
     </div>
   );
 }

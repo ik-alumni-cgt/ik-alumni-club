@@ -69,6 +69,7 @@ export async function createGoodsPreorder(
   const productIds = [...new Set(data.items.map((item) => item.productId))];
   const products = await db.query.goodsProducts.findMany({
     where: and(inArray(goodsProducts.id, productIds), eq(goodsProducts.isPublished, true)),
+    with: { images: { orderBy: (images, { asc }) => [asc(images.sortOrder)], limit: 1 } },
   });
   const productMap = new Map(products.map((product) => [product.id, product]));
 
@@ -219,11 +220,14 @@ export async function createGoodsPreorder(
       name: data.name,
       email: data.email,
       receiptNumber,
-      items: itemRows,
+      items: itemRows.map((row) => ({
+        ...row,
+        imageUrl: productMap.get(row.productId)?.images[0]?.imageUrl ?? null,
+      })),
       total,
       donationAmount: data.donationAmount,
       qrPng,
-      contactUrl: `${getBaseURL()}/contact`,
+      siteUrl: getBaseURL(),
     });
   } catch (error) {
     console.error("Failed to send goods preorder email:", error);

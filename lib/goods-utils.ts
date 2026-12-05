@@ -89,3 +89,27 @@ export const isProductSoldOut = (
     return !!stock && stock.remaining <= 0;
   });
 };
+
+const HTML_TAG = /<\/?(p|h[1-6]|ul|ol|li|a|img|br|strong|em|blockquote|hr|s|u|code)\b[^>]*>/i;
+
+/**
+ * 商品の本文を HTML にする。以前のプレーンテキストの本文は、段落に変換する
+ */
+export const toDescriptionHtml = (value: string | null | undefined): string => {
+  if (!value) return "";
+  if (HTML_TAG.test(value)) return value;
+  const escaped = value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return escaped
+    .split(/\n{2,}/)
+    .map((block) => `<p>${block.replace(/\n/g, "<br>")}</p>`)
+    .join("");
+};
+
+/**
+ * エディタの出力が空（文字も画像もない）なら null にする
+ */
+export const normalizeDescriptionHtml = (html: string): string | null => {
+  const hasImage = /<img\b/i.test(html);
+  const text = html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
+  return hasImage || text ? html : null;
+};
