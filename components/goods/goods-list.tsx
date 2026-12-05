@@ -74,11 +74,6 @@ export async function GoodsList({ categories, isAccepting, deadlineAt, stockByPr
                       {product.sizes.length > 0 && `${t("size")}: ${product.sizes.join(" / ")}`}
                     </p>
                   )}
-                  {product.description && (
-                    <p className="whitespace-pre-wrap text-xs text-muted-foreground">
-                      {product.description}
-                    </p>
-                  )}
                   </Link>
                 </li>
               );
