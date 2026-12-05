@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { TiptapEditor } from "@/components/editor/tiptap-editor";
 import {
   Select,
   SelectContent,
@@ -23,7 +23,13 @@ import {
   updateGoodsProduct,
 } from "@/actions/goods/product";
 import { goodsProductSchema } from "@/zod/goods";
-import { variantCombinations, variantKey, type StockStatus } from "@/lib/goods-utils";
+import {
+  normalizeDescriptionHtml,
+  toDescriptionHtml,
+  variantCombinations,
+  variantKey,
+  type StockStatus,
+} from "@/lib/goods-utils";
 import type { GoodsCategory, GoodsProductWithImages } from "@/types/goods";
 
 type Props = {
@@ -43,7 +49,7 @@ export function GoodsProductForm({ categories, product, stockStatus = [] }: Prop
   const router = useRouter();
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? categories[0]?.id ?? "");
   const [name, setName] = useState(product?.name ?? "");
-  const [description, setDescription] = useState(product?.description ?? "");
+  const [description, setDescription] = useState(() => toDescriptionHtml(product?.description));
   const [price, setPrice] = useState(product?.price?.toString() ?? "");
   const [sizesText, setSizesText] = useState(product?.sizes.join(", ") ?? "");
   const [colorsText, setColorsText] = useState(product?.colors.join(", ") ?? "");
@@ -104,7 +110,7 @@ export function GoodsProductForm({ categories, product, stockStatus = [] }: Prop
     const parsed = goodsProductSchema.safeParse({
       categoryId,
       name,
-      description: description.trim() ? description : null,
+      description: normalizeDescriptionHtml(description),
       price: price.trim() === "" ? null : Number(price),
       sizes: parseSizes(sizesText),
       colors: parseSizes(colorsText),
@@ -252,13 +258,11 @@ export function GoodsProductForm({ categories, product, stockStatus = [] }: Prop
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="goods-product-description">説明</Label>
-        <Textarea
-          id="goods-product-description"
-          rows={4}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
+        <Label>本文（商品詳細に表示します。写真とリンクを挿入できます）</Label>
+        <TiptapEditor value={description} onChange={setDescription} placeholder="商品の説明を入力..." />
+        <p className="text-xs text-muted-foreground">
+          写真は、横幅 2000 ピクセル程度に縮小してから挿入してください。大きすぎる写真は、スマホで表示が崩れます。
+        </p>
       </div>
 
       <div className="space-y-3">

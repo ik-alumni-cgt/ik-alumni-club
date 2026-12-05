@@ -78,7 +78,7 @@
 | id | text | 必須 | 主キー |
 | category_id | text | 必須 | goods_categories.id |
 | name | text | 必須 | 商品名 |
-| description | text | 任意 | 説明 |
+| description | text | 任意 | 本文（エディタの HTML。写真とリンクを挿入できる。以前のプレーンテキストも表示可） |
 | price | integer | 任意 | 税込価格（円）。未定の間は null |
 | sizes | text[] | 必須 | サイズ候補。サイズなしの商品は空配列 |
 | colors | text[] | 必須 | カラー候補。カラーなしの商品は空配列。画像は商品共通（0036 で追加） |
@@ -243,6 +243,8 @@ URL は `app/[locale]/` 配下。実装時に確定する。既存の `app/[loca
 - 必要な環境変数: NEXT_PUBLIC_TURNSTILE_SITE_KEY、TURNSTILE_SECRET_KEY（Cloudflare Turnstile）。本番で未設定の場合は申込を受け付けない。開発環境のみ未設定でスキップする。
 - 追加パッケージ: qrcode（QR 生成）、html5-qrcode（QR 読み取り）。
 - カートの中身は、ブラウザの localStorage に保存する（端末をまたいで引き継がない）。商品名と価格は保存せず、表示時に最新の公開情報を引く。
+- 一覧には本文を出さず、商品詳細にだけ表示する。本文の編集は、ブログと同じエディタを使う。
+- 受付完了メールは、サイトに合わせた HTML（上部にヘッダー画像、下部に四角いロゴ、購入商品の画像、合計、QR コード、注意書き）。上部の画像は public/email/goods-header.jpg（横 1200 ピクセル）。
 - 完了画面は、QR トークンを URL に含めて表示する（トークンは推測されにくい 32 文字）。
 - 商品の価格が未設定の間は、公開ページで準備中と表示し、申込の対象にしない。
 - マイグレーション: 0035_goods_preorder.sql（追加のみ。members_role に goods_staff を追加）、0036_goods_color.sql（商品のカラー候補と明細のカラーの列を追加）、0037_goods_stock.sql（在庫の上限テーブルを追加）。
