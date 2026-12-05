@@ -40,6 +40,8 @@ const publicRoutes = [
   "/team-blog",
   // 招待リンクは未ログインの人が開くので必ず公開にする
   "/team-invite",
+  // チケット(未ログインでも申込できる)。受付の画面は、ページ側でログインを確認する。/ticket-admin は前方一致しないので非公開のまま
+  "/ticket",
 ];
 const adminRoutes = ["/admin-login"]; // 管理者ログインページは認証不要
 

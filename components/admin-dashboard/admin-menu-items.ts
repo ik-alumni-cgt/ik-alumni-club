@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   UserPlus,
   ShoppingBag,
+  Ticket,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -132,6 +133,11 @@ export const otherItems: MenuItem[] = [
     title: "グッズ事前購入（申込・受け渡し）",
     icon: ClipboardList,
     url: "/goods-staff/preorders",
+  },
+  {
+    title: "チケット管理",
+    icon: Ticket,
+    url: "/ticket-admin",
   },
   {
     title: "お問い合わせ",
