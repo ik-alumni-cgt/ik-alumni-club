@@ -13,7 +13,7 @@ export const SEAT_W = 6.6
 export const SEAT_H = 8.9
 
 /**
- * 席の状態の見た目。色だけに頼らず、枠の太さと印(チェック、鍵、斜線、バツ)でも区別する。
+ * 席の状態の見た目。色だけに頼らず、枠の太さと印(チェック、鍵、斜線、バツ、横線)でも区別する。
  * 非テキストのコントラスト(枠と背景)は 3:1 以上。
  */
 export const SEAT_STYLE: Record<SeatState, { fill: string; stroke: string; sw: number; label: string }> = {
@@ -22,6 +22,7 @@ export const SEAT_STYLE: Record<SeatState, { fill: string; stroke: string; sw: n
   m: { fill: "#fecaca", stroke: "#d7000f", sw: 1.1, label: "確保中(あなた)" },
   h: { fill: "#fde68a", stroke: "#92400e", sw: 0.5, label: "確保中(他の人)" },
   r: { fill: "#e2e8f0", stroke: "#64748b", sw: 0.45, label: "予約済み" },
+  x: { fill: "#94a3b8", stroke: "#334155", sw: 0.55, label: "予約不可" },
 }
 
 export function computeBounds(layout: Seat[]): Bounds {
@@ -54,6 +55,7 @@ function Mark({ state }: { state: SeatState }) {
   )
   if (state === "h") return <path d="M-3 4 L3 -4" stroke="#92400e" strokeWidth="0.7" />
   if (state === "r") return <path d="M-2.4 -3 L2.4 3 M2.4 -3 L-2.4 3" stroke="#475569" strokeWidth="0.8" strokeLinecap="round" />
+  if (state === "x") return <path d="M-2.4 0 H2.4" stroke="#0f172a" strokeWidth="1" strokeLinecap="round" />
   return null
 }
 
@@ -118,7 +120,7 @@ export const SeatMap = memo(function SeatMap(props: {
       ))}
       {layout.map((s) => {
         const code = statuses[s.id]
-        if (!code) return null // 予約不可席は表示しない
+        if (!code) return null
         const state: SeatState = selected.has(s.id) && code === "a" ? "s" : code
         const c = SEAT_STYLE[state]
         const marked = detail && state !== "a"

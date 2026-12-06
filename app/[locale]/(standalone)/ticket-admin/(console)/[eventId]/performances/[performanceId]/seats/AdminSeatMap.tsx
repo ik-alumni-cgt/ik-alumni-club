@@ -111,7 +111,7 @@ export function AdminSeatMap({ performanceId, layout, statuses, labels }: { perf
           <Button type="button" size="sm" variant="secondary" disabled={!selected.length || pending} onClick={() => run("issue")}>確保席として発券する(メールなし)</Button>
         </div>
         {message && <p className="rounded bg-muted p-2 text-foreground" role="status">{message}</p>}
-        <p className="text-xs text-muted-foreground">予約不可席は、利用者の座席表に表示されません。確保席は、メールアドレスなしで QR チケットを発行します。紙のチケット(PDF)は、下の「確保席」の一覧から表示、ダウンロードできます。多くの席は、「確保席と紙チケット」のタブで、一覧の貼り付けでまとめて登録できます。</p>
+        <p className="text-xs text-muted-foreground">予約不可席は、利用者の座席表に「予約不可」と表示され、選べません。確保席は、メールアドレスなしで QR チケットを発行します。紙のチケット(PDF)は、下の「確保席」の一覧から表示、ダウンロードできます。多くの席は、「確保席と紙チケット」のタブで、一覧の貼り付けでまとめて登録できます。</p>
       </aside>
     </div>
   )
