@@ -67,8 +67,6 @@ export function SeatPicker(props: {
   performances: PerfTab[]
   currentId: string
   packed: PackedLayout
-  /** 現在の公演の予約不可席の ID(座席表に描画しない席) */
-  hiddenIds: string[]
   /** 現在の公演の、空き以外の席の状態(空きの席は、含めない。通信量を減らすため) */
   initialTaken: Record<string, SeatStatusCode>
   /** 自分の有効な仮押さえ(全公演) */
@@ -93,16 +91,11 @@ export function SeatPicker(props: {
   const rowLabels = useMemo(() => rowLabelsOf(layout), [layout])
   const ranges = useMemo(() => sectionRanges(layout), [layout])
   const [current, setCurrent] = useState(props.currentId)
-  const [hiddenIds, setHiddenIds] = useState(props.hiddenIds)
   const [taken, setTaken] = useState(props.initialTaken)
   const [holds, setHolds] = useState<Hold[]>(props.initialHolds)
   const [switching, setSwitching] = useState(false)
   const perf = props.performances.find((p) => p.id === current) ?? props.performances[0]
-  const visibleIds = useMemo(() => {
-    const hidden = new Set(hiddenIds)
-    return layout.map((s) => s.id).filter((id) => !hidden.has(id))
-  }, [layout, hiddenIds])
-  const statuses = useMemo(() => Object.fromEntries(visibleIds.map((id) => [id, taken[id] ?? "a"])) as Record<string, SeatStatusCode>, [visibleIds, taken])
+  const statuses = useMemo(() => Object.fromEntries(layout.map((s) => [s.id, taken[s.id] ?? "a"])) as Record<string, SeatStatusCode>, [layout, taken])
   const [selectedBy, setSelectedBy] = useState<Record<string, string[]>>({})
   const selected = selectedBy[current] ?? []
 
@@ -287,7 +280,6 @@ export function SeatPicker(props: {
       const res = await seatStatusAction(pid)
       if (finished.current) return
       if (!res.admitted) return void router.replace("/ticket/wait")
-      setHiddenIds(res.hidden)
       setTaken(res.taken as Record<string, SeatStatusCode>)
       applyHolds(res.holds)
       if (verifiedRef.current && !res.verified && Date.now() - lastVerifyAt.current > 8000) markUnverified()
@@ -311,7 +303,6 @@ export function SeatPicker(props: {
       try {
         const res = await seatStatusAction(pid)
         if (!res.admitted) return void router.replace("/ticket/wait")
-        setHiddenIds(res.hidden)
         setTaken(res.taken as Record<string, SeatStatusCode>)
         applyHolds(res.holds)
         setCurrent(pid)
@@ -834,7 +825,7 @@ export function SeatPicker(props: {
               {legendOpen && (
                 <div className="rounded-lg border-2 border-border bg-white p-3 shadow" data-testid="legend">
                   <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
-                    {(["a", "s", "m", "h", "r"] as const).map((k) => (
+                    {(["a", "s", "m", "h", "r", "x"] as const).map((k) => (
                       <li key={k} className="flex items-center gap-1.5"><SeatIcon state={k} size={18} />{SEAT_STYLE[k].label}</li>
                     ))}
                   </ul>

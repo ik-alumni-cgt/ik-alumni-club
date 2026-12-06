@@ -4,38 +4,32 @@ import { bankFromRow } from "./payment-info"
 import { ticketEvents, ticketOrders, ticketPerformanceSeats, ticketPaymentNotices, ticketPerformances, ticketPhases, ticketPhaseTypes, ticketReservations, ticketSeatLabels, ticketSeats, ticketTickets } from "@/db/schemas/ticket";
 import { ticketNumber } from "./paper-ticket/qr";
 
-export type SeatStatusCode = "a" | "m" | "h" | "r"; // 空き / 自分が仮押さえ中 / 他の人が仮押さえ中 / 予約済み
+export type SeatStatusCode = "a" | "m" | "h" | "r" | "x"; // 空き / 自分が仮押さえ中 / 他の人が仮押さえ中 / 予約済み / 予約不可
 
-/** 座席表の状態。予約不可席は含めない（利用者に公開しない）。期限切れの仮押さえは空きとして返す */
+/** 座席表の状態。予約不可席は「予約不可」として返す(理由は利用者に出さない)。期限切れの仮押さえは空きとして返す */
 export async function getSeatStatuses(performanceId: string, sessionId: string | null) {
   const rows = await db
     .select({
       seatId: ticketPerformanceSeats.seatId,
-      code: sql<SeatStatusCode | null>`CASE
+      code: sql<SeatStatusCode>`CASE
         WHEN ${ticketPerformanceSeats.status} = 'available' THEN 'a'
         WHEN ${ticketPerformanceSeats.status} = 'held' AND ${ticketPerformanceSeats.holdExpiresAt} < now() THEN 'a'
         WHEN ${ticketPerformanceSeats.status} = 'held' AND ${ticketPerformanceSeats.holdSessionId} = ${sessionId ?? ""} THEN 'm'
         WHEN ${ticketPerformanceSeats.status} = 'held' THEN 'h'
         WHEN ${ticketPerformanceSeats.status} IN ('reserved','admin_held') THEN 'r'
-        ELSE NULL END`,
+        ELSE 'x' END`,
       holdExpiresAt: ticketPerformanceSeats.holdExpiresAt,
       mine: sql<boolean>`${ticketPerformanceSeats.status} = 'held' AND ${ticketPerformanceSeats.holdSessionId} = ${sessionId ?? ""} AND ${ticketPerformanceSeats.holdExpiresAt} >= now()`,
     })
     .from(ticketPerformanceSeats)
     .where(eq(ticketPerformanceSeats.performanceId, performanceId));
   const statuses: Record<string, SeatStatusCode> = {};
-  // 予約不可席(利用者に表示しない席)。座席表の席のうち、この一覧にある席は描画しない
-  const hidden: string[] = [];
   let myExpiresAt: Date | null = null;
   for (const r of rows) {
-    if (!r.code) {
-      hidden.push(r.seatId);
-      continue;
-    }
     statuses[r.seatId] = r.code;
     if (r.mine && r.holdExpiresAt && (!myExpiresAt || r.holdExpiresAt < myExpiresAt)) myExpiresAt = r.holdExpiresAt;
   }
-  return { statuses, hidden, myExpiresAt: myExpiresAt?.toISOString() ?? null };
+  return { statuses, myExpiresAt: myExpiresAt?.toISOString() ?? null };
 }
 
 const layoutCache = new Map<string, Promise<SeatLayoutRow[]>>();

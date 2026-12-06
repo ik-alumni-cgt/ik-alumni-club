@@ -64,7 +64,6 @@ export default async function SeatsPage({ searchParams }: { searchParams: Promis
         }))}
         currentId={current.id}
         packed={pack(layout)}
-        hiddenIds={seatStatus.hidden}
         initialTaken={taken}
         initialHolds={holds}
         resumeEmail={view.pendingEmail}

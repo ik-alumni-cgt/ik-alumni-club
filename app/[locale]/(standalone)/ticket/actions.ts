@@ -120,8 +120,8 @@ async function context(): Promise<{ ok: true; ctx: Ctx } | { ok: false; reason: 
 export async function seatStatusAction(performanceId: string) {
   const sid = await readSessionId()
   const entry = await readEntry()
-  if (!sid || !entry) return { taken: {} as Record<string, string>, hidden: [] as string[], holds: [] as { performanceId: string; seatId: string; expiresAt: string }[], admitted: false, verified: false }
-  const [queue, { statuses, hidden }, holds, verified] = await Promise.all([
+  if (!sid || !entry) return { taken: {} as Record<string, string>, holds: [] as { performanceId: string; seatId: string; expiresAt: string }[], admitted: false, verified: false }
+  const [queue, { statuses }, holds, verified] = await Promise.all([
     queueStatus(db, { eventId: entry.eventId, sessionId: sid }),
     getSeatStatuses(performanceId, sid),
     listMyHolds(db, { eventId: entry.eventId, sessionId: sid }),
@@ -130,7 +130,7 @@ export async function seatStatusAction(performanceId: string) {
   // 空き(a)が大半なので、空きでない席だけを返す(通信量を減らす。空きの席は、画面側で補う)
   const taken: Record<string, string> = {}
   for (const [id, code] of Object.entries(statuses)) if (code !== "a") taken[id] = code
-  return { taken, hidden, holds, admitted: queue.state === "admitted", verified }
+  return { taken, holds, admitted: queue.state === "admitted", verified }
 }
 
 export async function holdAction(performanceId: string, seatIds: string[]) {
