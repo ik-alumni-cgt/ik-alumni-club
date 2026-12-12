@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation"
+import { EntryReason } from "@/app/[locale]/(standalone)/ticket/EntryReason"
 import { SubmitButton } from "@/app/[locale]/(standalone)/ticket/SubmitButton"
 import { enterOpenAction } from "@/app/[locale]/(standalone)/ticket/actions"
 import { db } from "@/db"
@@ -7,8 +8,9 @@ import { findOpenLinkType, getTypeEntry } from "@/lib/ticket/entry"
 /**
  * 公開ページ(合言葉なしの種別の専用リンク)。受付期間内だけ入れる。期間外は、その種別の「期間外のメッセージ」だけを出す(公演は見せない)。
  */
-export default async function OpenLinkPage({ params }: { params: Promise<{ key: string }> }) {
+export default async function OpenLinkPage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<{ e?: string }> }) {
   const { key } = await params
+  const { e } = await searchParams
   const target = await findOpenLinkType(db, key)
   if (!target) notFound()
   const view = await getTypeEntry(db, target)
@@ -23,6 +25,7 @@ export default async function OpenLinkPage({ params }: { params: Promise<{ key: 
   return (
     <div className="mx-auto max-w-md space-y-4">
       <h1 className="text-balance text-2xl font-bold leading-snug" data-testid="type-heading">{view.type.heading}</h1>
+      <EntryReason e={e} />
       {view.type.guide && <p className="whitespace-pre-wrap rounded-xl border bg-white p-4 text-base leading-relaxed">{view.type.guide}</p>}
       <form action={enterOpenAction} className="rounded-xl border bg-white p-4">
         <input type="hidden" name="linkKey" value={key} />

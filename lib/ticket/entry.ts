@@ -196,6 +196,15 @@ export async function findOpenLinkType(d: TicketDb | TicketTx, key: string): Pro
   return rows[0] ? { eventId: rows[0].event_id, typeId: rows[0].id } : null;
 }
 
+/** 公開中の一般販売(開いているイベントの、合言葉なしで公開リンクがある種別)のリンクキー。1 件に決まるかを知りたいだけなので、2 件まで */
+export async function listOpenLinkKeys(d: TicketDb | TicketTx): Promise<string[]> {
+  const rows = await d.execute<{ link_key: string }>(sql`
+    SELECT t.link_key FROM ticket_phase_types t JOIN ticket_events e ON e.id = t.event_id
+     WHERE t.link_key IS NOT NULL AND t.passphrase_hash IS NULL AND e.status = 'open'
+     LIMIT 2`);
+  return rows.map((r) => r.link_key);
+}
+
 /** 残席の目安の言葉(正確な席数は出さない) */
 export function availabilityLabel(available: number | null) {
   if (available === null) return "";

@@ -76,7 +76,7 @@ export async function enterAction(_prev: EntryState, formData: FormData): Promis
 export async function enterOpenAction(formData: FormData) {
   const key = String(formData.get("linkKey") ?? "")
   const target = await findOpenLinkType(db, key)
-  if (!target) redirect("/ticket")
+  if (!target) redirect("/ticket?e=session")
   const info = await typePeriodInfo(db, target)
   if (!info?.inPeriod) redirect(`/ticket/open/${encodeURIComponent(key)}`)
   const sid = await ensureSessionId()
@@ -96,7 +96,7 @@ export async function queueStatusAction() {
 export async function rejoinAction() {
   const sid = await ensureSessionId()
   const entry = await readEntry()
-  if (!entry) redirect("/ticket")
+  if (!entry) redirect("/ticket?e=session")
   return admit(sid, entry)
 }
 
@@ -188,7 +188,7 @@ export async function ownedAction() {
 export async function setCategoryAction(formData: FormData) {
   const sid = await readSessionId()
   const entry = await readEntry()
-  if (!sid || !entry) redirect("/ticket")
+  if (!sid || !entry) redirect("/ticket?e=session")
   const categoryId = String(formData.get("categoryId") ?? "")
   const view = await getTypeEntry(db, { eventId: entry.eventId, typeId: entry.typeId, sessionId: sid })
   if (!view || !view.inPeriod) redirect("/ticket?e=expired")
