@@ -14,7 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { authClient } from "@/lib/auth-client";
 import { checkMigratedUser } from "@/actions/members/check-migrated-user";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, KeyRound } from "lucide-react";
@@ -60,6 +60,7 @@ export function MigratedUserLoginForm({
   ...props
 }: React.ComponentProps<"div">) {
   const router = useRouter();
+  const isLineUnavailable = useSearchParams().get("line") === "unavailable";
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
@@ -126,12 +127,9 @@ export function MigratedUserLoginForm({
     setIsLineLoading(true);
 
     try {
-      // 移行ユーザーのメールアドレスをコールバックURLに含める
-      const callbackURL = `/migrate-login/callback?email=${encodeURIComponent(email)}`;
-
       await authClient.signIn.oauth2({
         providerId: "line",
-        callbackURL,
+        callbackURL: "/migrate-login/callback",
         errorCallbackURL: "/migrate-login",
       });
     } catch (error) {
@@ -154,6 +152,38 @@ export function MigratedUserLoginForm({
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {isLineUnavailable && (
+              <Alert className="mb-6 border-amber-200 bg-amber-50">
+                <AlertCircle className="h-4 w-4 text-amber-600" />
+                <AlertTitle className="line-clamp-none text-amber-800">
+                  この LINE では、移行前の会員情報につなげませんでした
+                </AlertTitle>
+                <AlertDescription className="text-amber-700">
+                  <p>
+                    LINE からメールアドレスを受け取れず、ご本人の確認ができないためです。
+                    お手数ですが、次のいずれかの方法でログインしてください。
+                  </p>
+                  <ol className="list-decimal space-y-1 pl-5">
+                    <li>
+                      <Link href="/forgot-password" className="font-medium underline">
+                        ご登録のメールアドレスで、パスワードを設定する
+                      </Link>
+                    </li>
+                    <li>
+                      ご登録のメールアドレスと同じ Google アカウントでログインする
+                      (下にメールアドレスを入れて「次へ」)
+                    </li>
+                    <li>
+                      メールアドレスが分からない、メールが届かない場合は、
+                      <Link href="/contact" className="font-medium underline">
+                        お問い合わせ
+                      </Link>
+                      ください
+                    </li>
+                  </ol>
+                </AlertDescription>
+              </Alert>
+            )}
             <form onSubmit={handleEmailSubmit} className="space-y-6">
               {error && (
                 <Alert variant="destructive">
@@ -249,7 +279,8 @@ export function MigratedUserLoginForm({
           <div className="space-y-3">
             <p className="font-medium text-sm">方法2: ソーシャルログイン</p>
             <p className="text-xs text-muted-foreground mb-3">
-              同じメールアドレスのアカウントに自動的に紐付けられます
+              同じメールアドレスのアカウントに自動的に紐付けられます。
+              LINE にメールアドレスを登録していない場合は、方法1をお使いください
             </p>
 
             <Button
