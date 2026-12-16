@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import Image from "next/image";
 import coverImage from "./admin-login-cover.jpg";
@@ -81,9 +82,8 @@ export function AdminLoginForm({
                 <div className="flex items-center">
                   <Label htmlFor="admin-password">パスワード</Label>
                 </div>
-                <Input
+                <PasswordInput
                   id="admin-password"
-                  type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

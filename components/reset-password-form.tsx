@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { useState } from "react";
@@ -162,21 +163,22 @@ export function ResetPasswordForm({
             )}
             <div className="grid gap-2">
               <Label htmlFor="password">新しいパスワード</Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
+                aria-describedby="password-requirement"
                 required
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="8文字以上"
               />
+              <p id="password-requirement" className="text-xs text-muted-foreground">
+                8文字以上128文字以内で入力してください
+              </p>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="confirmPassword">パスワードの確認</Label>
-              <Input
+              <PasswordInput
                 id="confirmPassword"
-                type="password"
                 required
                 minLength={8}
                 value={confirmPassword}

@@ -5,9 +5,11 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -230,8 +232,11 @@ export function RegisterAuthForm({
                   <FormItem>
                     <FormLabel>パスワード</FormLabel>
                     <FormControl>
-                      <Input type="password" {...field} />
+                      <PasswordInput {...field} />
                     </FormControl>
+                    <FormDescription className="text-xs">
+                      8文字以上100文字以内で、半角の英大文字、英小文字、数字をそれぞれ1文字以上含めてください
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
