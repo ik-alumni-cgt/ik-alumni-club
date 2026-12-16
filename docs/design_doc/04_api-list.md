@@ -45,7 +45,6 @@
 | 9 | 会員 | `updateMemberPlan` | 会員プラン更新 | なし | `actions/members/create-member.ts` | 内部処理 |
 | 10 | 会員 | `updateUserEmail` | メールアドレス更新 | なし | `actions/members/update-user-email.ts` | LINE認証後のダミーメール→本メール更新 |
 | 11 | 会員 | `checkMigratedUser` | 移行ユーザー確認 | なし | `actions/members/check-migrated-user.ts` | ログイン前に使用 |
-| 12 | 会員 | `setMigratedUserPassword` | 移行ユーザーパスワード設定 | なし | `actions/members/set-migrated-user-password.ts` | 移行フロー用 |
 | 13 | 会員 | `linkLineAccountToMigratedUser` | LINEアカウントリンク | なし | `actions/members/link-line-account.ts` | LINE一時ユーザーを既存ユーザーに統合 |
 
 ### 会員プラン

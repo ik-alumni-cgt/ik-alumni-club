@@ -14,7 +14,6 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { authClient } from "@/lib/auth-client";
 import { checkMigratedUser } from "@/actions/members/check-migrated-user";
-import { setMigratedUserPassword } from "@/actions/members/set-migrated-user-password";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
@@ -54,7 +53,7 @@ function GoogleIcon({ className }: { className?: string }) {
   );
 }
 
-type Step = "email" | "options" | "set-password";
+type Step = "email" | "options";
 
 export function MigratedUserLoginForm({
   className,
@@ -63,13 +62,10 @@ export function MigratedUserLoginForm({
   const router = useRouter();
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isLineLoading, setIsLineLoading] = useState(false);
-  const [isSettingPassword, setIsSettingPassword] = useState(false);
 
   // メールアドレス確認
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -103,47 +99,6 @@ export function MigratedUserLoginForm({
       setError("確認中にエラーが発生しました。");
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  // パスワード設定
-  const handleSetPassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-
-    // バリデーション
-    if (password.length < 8) {
-      setError("パスワードは8文字以上で入力してください。");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError("パスワードが一致しません。");
-      return;
-    }
-
-    setIsSettingPassword(true);
-
-    try {
-      const result = await setMigratedUserPassword(email, password);
-
-      if (!result.success) {
-        setError(result.error || "パスワードの設定に失敗しました。");
-        return;
-      }
-
-      // パスワード設定成功後、自動でログイン
-      await authClient.signIn.email({
-        email,
-        password,
-      });
-
-      router.push("/mypage");
-    } catch (error) {
-      console.error("パスワード設定エラー:", error);
-      setError("パスワードの設定に失敗しました。");
-    } finally {
-      setIsSettingPassword(false);
     }
   };
 
@@ -243,183 +198,107 @@ export function MigratedUserLoginForm({
   }
 
   // Step 2: ログイン方法選択
-  if (step === "options") {
-    return (
-      <div className={cn("flex flex-col gap-6", className)} {...props}>
-        <Card>
-          <CardHeader>
-            <CardTitle>ログイン方法を選択</CardTitle>
-            <CardDescription>
-              <span className="font-medium">{email}</span> でログインします
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {error && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-
-            <Alert className="border-amber-200 bg-amber-50">
-              <AlertCircle className="h-4 w-4 text-amber-600" />
-              <AlertTitle className="text-amber-800">
-                旧システムからの移行ユーザーです
-              </AlertTitle>
-              <AlertDescription className="text-amber-700">
-                新システムへの移行に伴い、以下のいずれかの方法でログインしてください。
-              </AlertDescription>
-            </Alert>
-
-            {/* 方法1: パスワード設定 */}
-            <div className="space-y-3">
-              <p className="font-medium text-sm">方法1: パスワードを設定してログイン</p>
-              <Button
-                onClick={() => setStep("set-password")}
-                variant="outline"
-                className="w-full min-h-11"
-                disabled={isGoogleLoading || isLineLoading}
-              >
-                <KeyRound className="mr-2 h-4 w-4" />
-                パスワードを設定する
-              </Button>
-            </div>
-
-            <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
-              <span className="relative z-10 bg-background px-2 text-muted-foreground">
-                または
-              </span>
-            </div>
-
-            {/* 方法2: ソーシャルログイン */}
-            <div className="space-y-3">
-              <p className="font-medium text-sm">方法2: ソーシャルログイン</p>
-              <p className="text-xs text-muted-foreground mb-3">
-                同じメールアドレスのアカウントに自動的に紐付けられます
-              </p>
-
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full min-h-11"
-                onClick={handleGoogleLogin}
-                disabled={isGoogleLoading || isLineLoading}
-              >
-                {isGoogleLoading ? (
-                  "接続中..."
-                ) : (
-                  <>
-                    <GoogleIcon className="mr-2 h-4 w-4" />
-                    Googleでログイン
-                  </>
-                )}
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full min-h-11"
-                onClick={handleLineLogin}
-                disabled={isGoogleLoading || isLineLoading}
-              >
-                {isLineLoading ? (
-                  "接続中..."
-                ) : (
-                  <>
-                    <LineIcon className="mr-2 h-5 w-5" />
-                    LINEでログイン
-                  </>
-                )}
-              </Button>
-            </div>
-
-            <div className="text-center pt-4">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setStep("email");
-                  setError("");
-                }}
-              >
-                メールアドレスを変更
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  // Step 3: パスワード設定フォーム
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle>パスワードを設定</CardTitle>
+          <CardTitle>ログイン方法を選択</CardTitle>
           <CardDescription>
-            <span className="font-medium">{email}</span> のパスワードを設定してください
+            <span className="font-medium">{email}</span> でログインします
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSetPassword} className="space-y-6">
-            {error && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
+        <CardContent className="space-y-6">
+          {error && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
 
-            <div className="grid gap-2">
-              <Label htmlFor="password">新しいパスワード</Label>
-              <Input
-                id="password"
-                type="password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="8文字以上"
-              />
-            </div>
+          <Alert className="border-amber-200 bg-amber-50">
+            <AlertCircle className="h-4 w-4 text-amber-600" />
+            <AlertTitle className="text-amber-800">
+              旧システムからの移行ユーザーです
+            </AlertTitle>
+            <AlertDescription className="text-amber-700">
+              新システムへの移行に伴い、以下のいずれかの方法でログインしてください。
+            </AlertDescription>
+          </Alert>
 
-            <div className="grid gap-2">
-              <Label htmlFor="confirmPassword">パスワード（確認）</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                required
-                minLength={8}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="もう一度入力"
-              />
-            </div>
+          {/* 方法1: パスワード設定 */}
+          <div className="space-y-3">
+            <p className="font-medium text-sm">方法1: パスワードを設定してログイン</p>
+            <p className="text-xs text-muted-foreground">
+              登録済みのメールアドレスに、パスワード設定用のリンクをお送りします
+            </p>
+            <Button asChild variant="outline" className="w-full min-h-11">
+              <Link href={`/forgot-password?email=${encodeURIComponent(email)}`}>
+                <KeyRound className="mr-2 h-4 w-4" />
+                メールでパスワードを設定する
+              </Link>
+            </Button>
+          </div>
+
+          <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
+            <span className="relative z-10 bg-background px-2 text-muted-foreground">
+              または
+            </span>
+          </div>
+
+          {/* 方法2: ソーシャルログイン */}
+          <div className="space-y-3">
+            <p className="font-medium text-sm">方法2: ソーシャルログイン</p>
+            <p className="text-xs text-muted-foreground mb-3">
+              同じメールアドレスのアカウントに自動的に紐付けられます
+            </p>
 
             <Button
-              type="submit"
+              type="button"
+              variant="outline"
               className="w-full min-h-11"
-              disabled={isSettingPassword}
+              onClick={handleGoogleLogin}
+              disabled={isGoogleLoading || isLineLoading}
             >
-              {isSettingPassword ? "設定中..." : "パスワードを設定してログイン"}
+              {isGoogleLoading ? (
+                "接続中..."
+              ) : (
+                <>
+                  <GoogleIcon className="mr-2 h-4 w-4" />
+                  Googleでログイン
+                </>
+              )}
             </Button>
 
-            <div className="text-center">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setStep("options");
-                  setPassword("");
-                  setConfirmPassword("");
-                  setError("");
-                }}
-              >
-                戻る
-              </Button>
-            </div>
-          </form>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full min-h-11"
+              onClick={handleLineLogin}
+              disabled={isGoogleLoading || isLineLoading}
+            >
+              {isLineLoading ? (
+                "接続中..."
+              ) : (
+                <>
+                  <LineIcon className="mr-2 h-5 w-5" />
+                  LINEでログイン
+                </>
+              )}
+            </Button>
+          </div>
+
+          <div className="text-center pt-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setStep("email");
+                setError("");
+              }}
+            >
+              メールアドレスを変更
+            </Button>
+          </div>
         </CardContent>
       </Card>
     </div>
