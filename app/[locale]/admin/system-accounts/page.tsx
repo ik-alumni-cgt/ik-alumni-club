@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { getSystemAccounts } from "@/data/account";
 import { DataTable } from "@/components/ui/data-table";
 import {
@@ -6,6 +7,8 @@ import {
 } from "@/components/admin/tables/columns/system-accounts-columns";
 
 export default async function SystemAccountsPage() {
+  await verifyAdminPage();
+
   const accounts = await getSystemAccounts();
 
   const data: SystemAccountForTable[] = accounts.map((account) => ({

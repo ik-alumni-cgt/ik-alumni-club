@@ -1,7 +1,10 @@
+import { verifyAdminPage } from "@/lib/session";
 import { PastEventForm } from "@/components/past-event-form";
 import { getCategoriesTree } from "@/data/category";
 
 export default async function NewPastEventPage() {
+  await verifyAdminPage();
+
   const categoriesTree = await getCategoriesTree();
 
   return (

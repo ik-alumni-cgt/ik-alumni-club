@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { notFound } from "next/navigation";
 import { GoodsProductForm } from "@/components/admin/goods/goods-product-form";
 import { getGoodsCategories, getGoodsProductById, getStockStatusByProduct } from "@/data/goods";
@@ -9,6 +10,8 @@ export default async function AdminGoodsEditPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const [product, categories, stockMap] = await Promise.all([
     getGoodsProductById(id),

@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { InformationForm } from "@/components/information-form";
 import { Button } from "@/components/ui/button";
 import { getCategoriesTree } from "@/data/category";
@@ -5,6 +6,8 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default async function NewInformationPage() {
+  await verifyAdminPage();
+
   const categoriesTree = await getCategoriesTree();
 
   return (

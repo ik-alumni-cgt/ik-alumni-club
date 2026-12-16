@@ -18,13 +18,11 @@ import { useState } from "react";
 import { AlertCircle, Mail } from "lucide-react";
 
 interface EmailRegistrationFormProps extends React.ComponentProps<"div"> {
-  userId: string;
   planId?: string;
 }
 
 export function EmailRegistrationForm({
   className,
-  userId,
   planId,
   ...props
 }: EmailRegistrationFormProps) {
@@ -57,7 +55,7 @@ export function EmailRegistrationForm({
     setIsLoading(true);
 
     try {
-      const result = await updateUserEmail(userId, email, planId);
+      const result = await updateUserEmail(email, planId);
 
       if (!result.success) {
         setError(result.error || "メールアドレスの登録に失敗しました。");

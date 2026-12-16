@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import "server-only";
 import { db } from "@/db";
 import {
@@ -28,12 +29,16 @@ export const getIsAcceptingPreorders = async () => {
 };
 
 export const getGoodsCategories = async () => {
+  await verifyAdmin();
+
   return db.query.goodsCategories.findMany({
     orderBy: [asc(goodsCategories.sortOrder), asc(goodsCategories.createdAt)],
   });
 };
 
 export const getGoodsCategoriesWithProductCount = async () => {
+  await verifyAdmin();
+
   return db
     .select({
       id: goodsCategories.id,
@@ -70,6 +75,8 @@ export const getPublishedGoodsByCategory =
  */
 export const getAllGoodsByCategory =
   async (): Promise<GoodsCategoryWithProducts[]> => {
+  await verifyAdmin();
+
     return db.query.goodsCategories.findMany({
       orderBy: [asc(goodsCategories.sortOrder), asc(goodsCategories.createdAt)],
       with: {
@@ -153,6 +160,8 @@ export const getGoodsSummary = async () => {
  * 売上集計: 受け渡し済みの明細（申込時点の単価）を商品別、カテゴリ別に合計する
  */
 export const getGoodsSales = async () => {
+  await verifyAdmin();
+
   return db
     .select({
       productId: goodsPreorderItems.productId,
@@ -229,6 +238,8 @@ export const getStockStatusByProduct = async (
  * 受け渡し済みの申込の寄付額の合計（グッズの売上とは分けて表示する）
  */
 export const getGoodsDonationTotal = async () => {
+  await verifyAdmin();
+
   const [row] = await db
     .select({ amount: sql<number>`coalesce(sum(${goodsPreorders.donationAmount}), 0)::int` })
     .from(goodsPreorders)

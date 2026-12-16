@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { getAllBlogs } from "@/data/blog";
 
@@ -6,6 +7,8 @@ import { ContentDataTable } from "@/components/admin/tables/content-data-table";
 import type { ContentForTable } from "@/components/admin/tables/columns/content-columns";
 
 export default async function AdminBlogsPage() {
+  await verifyAdminPage();
+
   const blogs = await getAllBlogs();
 
   const data: ContentForTable[] = blogs.map((blog) => ({

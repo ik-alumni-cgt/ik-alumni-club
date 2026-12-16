@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import "server-only";
 import { db } from "@/db";
 import { photoLibrary } from "@/db/schemas/photo-library";
@@ -128,6 +129,8 @@ export const getPhotoLibraryGroup = async (slug: string): Promise<PhotoLibraryGr
  * 全てのフォトライブラリ一覧を取得（管理者向け）
  */
 export const getAllPhotos = async () => {
+  await verifyAdmin();
+
   return db.query.photoLibrary.findMany({
     orderBy: [desc(sql`COALESCE(${photoLibrary.publishedAt}, ${photoLibrary.createdAt})`)],
     with: {

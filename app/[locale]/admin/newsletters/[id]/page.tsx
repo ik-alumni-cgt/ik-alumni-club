@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { Button } from "@/components/ui/button";
 import { getNewsletter } from "@/data/newsletter";
@@ -33,6 +34,8 @@ export default async function EditNewsletterPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const [newsletter, categoriesTree, initialCategoryIds] = await Promise.all([
     getNewsletter(id),

@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { CategoryForm } from "@/components/admin/category-form";
 import { Button } from "@/components/ui/button";
 import { getParentCategories } from "@/data/category";
@@ -5,6 +6,8 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default async function NewCategoryPage() {
+  await verifyAdminPage();
+
   const parentCategories = await getParentCategories();
 
   return (

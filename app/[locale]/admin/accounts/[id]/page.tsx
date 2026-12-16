@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { getAccountById } from "@/data/account";
 import { ArrowLeft, Pencil } from "lucide-react";
@@ -20,6 +21,8 @@ export default async function AccountDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const account = await getAccountById(id);
 

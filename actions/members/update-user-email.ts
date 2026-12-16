@@ -4,20 +4,37 @@ import { db } from "@/db";
 import { users, accounts } from "@/db/schemas/auth";
 import { members } from "@/db/schemas/member";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { verifySession } from "@/lib/session";
 import { createMemberAfterSignup } from "./create-member";
 
-/**
- * ユーザーのメールアドレスを更新する
- * LINEログイン後にダミーメールアドレスを本物のメールアドレスに更新
- */
-export async function updateUserEmail(
-  userId: string,
-  newEmail: string,
-  planId?: string
-) {
-  try {
-    const normalizedEmail = newEmail.toLowerCase().trim();
+const newEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email())
+  .refine((value) => !value.endsWith("@line.me"));
 
+/**
+ * ログイン中のユーザーのメールアドレスを登録する
+ * LINEログイン後にダミーメールアドレスを本物のメールアドレスに更新する用途に限る。
+ * 対象のユーザーは引数ではなくセッションから決める
+ */
+export async function updateUserEmail(newEmail: string, planId?: string) {
+  const session = await verifySession();
+  const userId = session.user.id;
+
+  if (!session.user.email.endsWith("@line.me")) {
+    return { success: false, error: "メールアドレスは登録済みです。" };
+  }
+
+  const parsed = newEmailSchema.safeParse(newEmail);
+  if (!parsed.success) {
+    return { success: false, error: "有効なメールアドレスを入力してください。" };
+  }
+  const normalizedEmail = parsed.data;
+
+  try {
     // メールアドレスの重複チェック
     const existingUser = await db.query.users.findFirst({
       where: eq(users.email, normalizedEmail),

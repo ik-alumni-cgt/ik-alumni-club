@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { GoodsProductList } from "@/components/admin/goods/goods-product-list";
@@ -6,6 +7,8 @@ import { getAllGoodsByCategory } from "@/data/goods";
 export const dynamic = "force-dynamic";
 
 export default async function AdminGoodsPage() {
+  await verifyAdminPage();
+
   const categories = await getAllGoodsByCategory();
 
   return (

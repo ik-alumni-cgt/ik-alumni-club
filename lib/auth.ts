@@ -33,6 +33,7 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true, // メール＋パスワード認証を有効化
+    revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
       await sendPasswordResetEmail({
         email: user.email,

@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { getAllSponsors } from "@/data/sponsor";
 import { DataTable } from "@/components/ui/data-table";
 import {
@@ -6,6 +7,8 @@ import {
 } from "@/components/admin/tables/columns/sponsors-columns";
 
 export default async function AdminSponsorsPage() {
+  await verifyAdminPage();
+
   const sponsors = await getAllSponsors();
 
   const data: SponsorForTable[] = sponsors.map((sponsor) => ({

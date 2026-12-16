@@ -1,9 +1,12 @@
+import { verifyAdmin } from "@/lib/session";
 import "server-only";
 import { db } from "@/db";
 import { editorInvites } from "@/db/schemas/editor-invites";
 import { desc, eq } from "drizzle-orm";
 
 export const getEditorInvites = async () => {
+  await verifyAdmin();
+
   return db.query.editorInvites.findMany({
     orderBy: [desc(editorInvites.createdAt)],
     with: {

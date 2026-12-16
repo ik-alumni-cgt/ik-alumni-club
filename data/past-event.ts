@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import "server-only";
 import { db } from "@/db";
 import { pastEvents } from "@/db/schemas/past-events";
@@ -11,6 +12,8 @@ export const getPublishedPastEvents = async () => {
 };
 
 export const getAllPastEvents = async () => {
+  await verifyAdmin();
+
   return db.query.pastEvents.findMany({
     orderBy: [desc(pastEvents.eventDate)],
     with: {

@@ -1,9 +1,12 @@
+import { verifyAdminPage } from "@/lib/session";
 import { getHeroSlides } from "@/data/hero-slide";
 import { HeroSlidesManager } from "@/components/admin/hero-slides-manager";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHeroCarouselPage() {
+  await verifyAdminPage();
+
   const slides = await getHeroSlides("carousel");
 
   return (

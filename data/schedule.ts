@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import { db } from "@/db";
 import { schedules } from "@/db/schemas/schedules";
 import { eq, desc, asc, gte, and } from "drizzle-orm";
@@ -28,6 +29,8 @@ export const getUpcomingSchedules = async () => {
 
 // 全スケジュール一覧を取得（管理者用）
 export const getAllSchedules = async () => {
+  await verifyAdmin();
+
   return db.query.schedules.findMany({
     orderBy: [asc(schedules.sortOrder), desc(schedules.eventDate)],
     with: {
