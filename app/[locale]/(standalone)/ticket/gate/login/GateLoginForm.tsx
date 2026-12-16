@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { PasswordInput } from "@/components/ui/password-input"
 import { Label } from "@/components/ui/label"
 import { ticketAuthClient } from "@/lib/ticket/auth-client"
 
@@ -31,7 +32,7 @@ export function GateLoginForm() {
       <p className="text-sm text-muted-foreground">IK のサイトのメールアドレスとパスワードを入力してください。</p>
       {error && <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-base text-red-900">{error}</p>}
       <div className="space-y-1"><Label htmlFor="email">メールアドレス</Label><Input id="email" name="email" type="email" autoComplete="username" className="h-12" required /></div>
-      <div className="space-y-1"><Label htmlFor="password">パスワード</Label><Input id="password" name="password" type="password" autoComplete="current-password" className="h-12" required /></div>
+      <div className="space-y-1"><Label htmlFor="password">パスワード</Label><PasswordInput id="password" name="password" autoComplete="current-password" className="h-12" required /></div>
       <Button type="submit" size="touch" className="w-full" disabled={loading}>{loading ? "ログイン中..." : "ログイン"}</Button>
     </form>
   )
