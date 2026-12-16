@@ -142,7 +142,7 @@ export async function sendContactNotificationEmail({
   const { data, error } = await resend.emails.send({
     from: `${FROM_NAME} <${FROM_EMAIL}>`,
     to: ADMIN_EMAIL,
-    subject: `【お問い合わせ】${subject}`,
+    subject: `【お問い合わせ】${toSingleLine(subject)}`,
     html: `
 <!DOCTYPE html>
 <html lang="ja">
@@ -159,25 +159,25 @@ export async function sendContactNotificationEmail({
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
       <tr>
         <td style="padding: 8px 12px; font-weight: bold; border-bottom: 1px solid #e0e0e0; width: 120px;">名前</td>
-        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${name}</td>
+        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${escapeHtml(name)}</td>
       </tr>
       <tr>
         <td style="padding: 8px 12px; font-weight: bold; border-bottom: 1px solid #e0e0e0;">メール</td>
-        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${email}</td>
+        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${escapeHtml(email)}</td>
       </tr>
       <tr>
         <td style="padding: 8px 12px; font-weight: bold; border-bottom: 1px solid #e0e0e0;">カテゴリ</td>
-        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${category}</td>
+        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${escapeHtml(category)}</td>
       </tr>
       <tr>
         <td style="padding: 8px 12px; font-weight: bold; border-bottom: 1px solid #e0e0e0;">件名</td>
-        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${subject}</td>
+        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${escapeHtml(subject)}</td>
       </tr>
     </table>
 
     <div style="background-color: #fff; padding: 16px; border-radius: 4px; border: 1px solid #e0e0e0;">
       <p style="font-weight: bold; margin-bottom: 8px;">お問い合わせ内容:</p>
-      <p style="white-space: pre-wrap; margin: 0;">${body}</p>
+      <p style="white-space: pre-wrap; margin: 0;">${escapeHtml(body)}</p>
     </div>
 
     <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 30px 0;">
@@ -203,17 +203,11 @@ export async function sendContactNotificationEmail({
  * 問い合わせ受付確認メールを送信者に送信
  */
 export async function sendContactConfirmationEmail({
-  name,
   email,
   category,
-  subject,
-  body,
 }: {
-  name: string;
   email: string;
   category: string;
-  subject: string;
-  body: string;
 }) {
   const resend = getResendClient();
 
@@ -222,7 +216,7 @@ export async function sendContactConfirmationEmail({
     console.log("Contact Confirmation Email (Development Mode)");
     console.log("=".repeat(50));
     console.log(`To: ${email}`);
-    console.log(`Subject: ${subject}`);
+    console.log(`Category: ${category}`);
     console.log("=".repeat(50));
     return { id: "dev-mode" };
   }
@@ -245,34 +239,22 @@ export async function sendContactConfirmationEmail({
     </h1>
 
     <p style="margin-bottom: 20px;">
-      ${name} 様
-    </p>
-
-    <p style="margin-bottom: 20px;">
       この度はお問い合わせいただきありがとうございます。<br>
-      以下の内容でお問い合わせを受け付けました。<br>
+      お問い合わせを受け付けました。<br>
       内容を確認の上、担当者よりご連絡いたします。
     </p>
 
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
       <tr>
         <td style="padding: 8px 12px; font-weight: bold; border-bottom: 1px solid #e0e0e0; width: 120px;">カテゴリ</td>
-        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${category}</td>
-      </tr>
-      <tr>
-        <td style="padding: 8px 12px; font-weight: bold; border-bottom: 1px solid #e0e0e0;">件名</td>
-        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${subject}</td>
+        <td style="padding: 8px 12px; border-bottom: 1px solid #e0e0e0;">${escapeHtml(category)}</td>
       </tr>
     </table>
-
-    <div style="background-color: #fff; padding: 16px; border-radius: 4px; border: 1px solid #e0e0e0;">
-      <p style="font-weight: bold; margin-bottom: 8px;">お問い合わせ内容:</p>
-      <p style="white-space: pre-wrap; margin: 0;">${body}</p>
-    </div>
 
     <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 30px 0;">
 
     <p style="font-size: 12px; color: #999; text-align: center;">
+      このメールに心当たりがない場合は、お手数ですが破棄してください。<br>
       このメールは自動送信されています。<br>
       このメールに返信いただいてもお答えできませんのでご了承ください。
     </p>
@@ -471,6 +453,10 @@ export async function sendPaymentCompletedNotificationEmail({
 
   return data;
 }
+
+// メールの件名など、1 行で扱う値から改行と制御文字を除く
+const toSingleLine = (value: string) =>
+  value.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").trim();
 
 const escapeHtml = (value: string) =>
   value
