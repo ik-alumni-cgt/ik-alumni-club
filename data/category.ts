@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import "server-only";
 import { db } from "@/db";
 import {
@@ -25,6 +26,8 @@ export const getAllCategories = async () => {
 };
 
 export const getCategory = async (id: string) => {
+  await verifyAdmin();
+
   return db.query.categories.findFirst({
     where: eq(categories.id, id),
   });
@@ -43,6 +46,8 @@ export const getCategoriesTree = async (): Promise<CategoryWithChildren[]> => {
 };
 
 export const getParentCategories = async () => {
+  await verifyAdmin();
+
   return db.query.categories.findMany({
     where: isNull(categories.parentId),
     orderBy: [asc(categories.sortOrder), asc(categories.name)],
@@ -57,6 +62,8 @@ export const getBlogCategoryIds = async (blogId: string) => {
 };
 
 export const getInformationCategoryIds = async (informationId: string) => {
+  await verifyAdmin();
+
   const rows = await db.query.informationCategories.findMany({
     where: eq(informationCategories.informationId, informationId),
   });
@@ -64,6 +71,8 @@ export const getInformationCategoryIds = async (informationId: string) => {
 };
 
 export const getScheduleCategoryIds = async (scheduleId: string) => {
+  await verifyAdmin();
+
   const rows = await db.query.scheduleCategories.findMany({
     where: eq(scheduleCategories.scheduleId, scheduleId),
   });
@@ -71,6 +80,8 @@ export const getScheduleCategoryIds = async (scheduleId: string) => {
 };
 
 export const getVideoCategoryIds = async (videoId: string) => {
+  await verifyAdmin();
+
   const rows = await db.query.videoCategories.findMany({
     where: eq(videoCategories.videoId, videoId),
   });
@@ -78,6 +89,8 @@ export const getVideoCategoryIds = async (videoId: string) => {
 };
 
 export const getNewsletterCategoryIds = async (newsletterId: string) => {
+  await verifyAdmin();
+
   const rows = await db.query.newsletterCategories.findMany({
     where: eq(newsletterCategories.newsletterId, newsletterId),
   });
@@ -85,6 +98,8 @@ export const getNewsletterCategoryIds = async (newsletterId: string) => {
 };
 
 export const getPhotoLibraryCategoryIds = async (photoLibraryId: string) => {
+  await verifyAdmin();
+
   const rows = await db.query.photoLibraryCategories.findMany({
     where: eq(photoLibraryCategories.photoLibraryId, photoLibraryId),
   });

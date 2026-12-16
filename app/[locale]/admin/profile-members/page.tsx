@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { verifyAdminPage } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { getAllProfileMembers } from "@/data/profile-member";
 
@@ -11,6 +12,8 @@ import {
 } from "@/components/admin/tables/columns/profile-members-columns";
 
 export default async function AdminProfileMembersPage() {
+  await verifyAdminPage();
+
   const members = await getAllProfileMembers();
 
   const data: ProfileMemberForTable[] = members.map((member) => ({

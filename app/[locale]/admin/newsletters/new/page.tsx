@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { Button } from "@/components/ui/button";
 import { getNextIssueNumber } from "@/data/newsletter";
@@ -6,6 +7,8 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default async function NewNewsletterPage() {
+  await verifyAdminPage();
+
   const [nextIssueNumber, categoriesTree] = await Promise.all([
     getNextIssueNumber(),
     getCategoriesTree(),

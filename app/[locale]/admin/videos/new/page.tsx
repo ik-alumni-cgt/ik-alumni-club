@@ -1,7 +1,10 @@
+import { verifyAdminPage } from "@/lib/session";
 import { VideoForm } from "@/components/video-form";
 import { getCategoriesTree } from "@/data/category";
 
 export default async function NewVideoPage() {
+  await verifyAdminPage();
+
   const categoriesTree = await getCategoriesTree();
 
   return (

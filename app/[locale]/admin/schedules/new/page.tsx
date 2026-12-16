@@ -1,7 +1,10 @@
+import { verifyAdminPage } from "@/lib/session";
 import { ScheduleForm } from "@/components/schedule-form";
 import { getCategoriesTree } from "@/data/category";
 
 export default async function NewSchedulePage() {
+  await verifyAdminPage();
+
   const categoriesTree = await getCategoriesTree();
 
   return (

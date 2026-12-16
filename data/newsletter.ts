@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import "server-only";
 import { db } from "@/db";
 import { newsletters } from "@/db/schemas/newsletters";
@@ -53,6 +54,8 @@ export const getMemberOnlyNewsletters = async () => {
  * すべてのニュースレターを取得(管理者向け)
  */
 export const getAllNewsletters = async () => {
+  await verifyAdmin();
+
   return db.query.newsletters.findMany({
     orderBy: [desc(sql`COALESCE(${newsletters.publishedAt}, ${newsletters.createdAt})`)],
     with: {
@@ -106,6 +109,8 @@ export const getLatestNewsletters = async (limit: number = 3) => {
  * 次の号数を取得
  */
 export const getNextIssueNumber = async (): Promise<number> => {
+  await verifyAdmin();
+
   const latestNewsletter = await db.query.newsletters.findFirst({
     orderBy: [desc(sql`COALESCE(${newsletters.publishedAt}, ${newsletters.createdAt})`)],
     columns: {

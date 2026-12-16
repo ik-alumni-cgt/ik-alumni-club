@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { CategoryTree } from "@/components/admin/category-tree";
 import { Button } from "@/components/ui/button";
 import { getCategoriesTree } from "@/data/category";
@@ -5,6 +6,8 @@ import { getCategoriesTree } from "@/data/category";
 import Link from "next/link";
 
 export default async function AdminCategoriesPage() {
+  await verifyAdminPage();
+
   const categories = await getCategoriesTree();
 
   return (

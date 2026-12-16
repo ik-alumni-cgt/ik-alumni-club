@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import { db } from "@/db";
 import { videos } from "@/db/schemas/videos";
 import { and, eq, desc } from "drizzle-orm";
@@ -30,6 +31,8 @@ export const getMemberOnlyVideos = async () => {
 
 // 全動画一覧を取得（管理者用）
 export const getAllVideos = async () => {
+  await verifyAdmin();
+
   return db.query.videos.findMany({
     orderBy: [desc(videos.videoDate)],
     with: {

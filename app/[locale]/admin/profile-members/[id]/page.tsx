@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { ProfileMemberForm } from "@/components/admin/profile-member-form"
 import { DeleteProfileMemberButton } from "@/components/admin/delete-profile-member-button"
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,8 @@ export default async function EditProfileMemberPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  await verifyAdminPage();
+
   const { id } = await params
   const member = await getProfileMember(id)
 

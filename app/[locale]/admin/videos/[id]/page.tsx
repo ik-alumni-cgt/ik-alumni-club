@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { getVideo } from "@/data/video";
 import { VideoForm } from "@/components/video-form";
 import { getCategoriesTree, getVideoCategoryIds } from "@/data/category";
@@ -8,6 +9,8 @@ export default async function EditVideoPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const [video, categoriesTree, initialCategoryIds] = await Promise.all([
     getVideo(id),

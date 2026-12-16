@@ -1,9 +1,12 @@
+import { verifyAdminPage } from "@/lib/session";
 import { GoodsCategoryManager } from "@/components/admin/goods/goods-category-manager";
 import { getGoodsCategoriesWithProductCount } from "@/data/goods";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminGoodsCategoriesPage() {
+  await verifyAdminPage();
+
   const categories = await getGoodsCategoriesWithProductCount();
 
   return (

@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { getAllSchedules } from "@/data/schedule";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -5,6 +6,8 @@ import { ContentDataTable } from "@/components/admin/tables/content-data-table";
 import type { ContentForTable } from "@/components/admin/tables/columns/content-columns";
 
 export default async function AdminSchedulesPage() {
+  await verifyAdminPage();
+
   const schedules = await getAllSchedules();
 
   const data: ContentForTable[] = schedules.map((schedule) => ({

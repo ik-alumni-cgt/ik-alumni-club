@@ -1,9 +1,12 @@
+import { verifyAdminPage } from "@/lib/session";
 import { getGoodsDonationTotal, getGoodsSales } from "@/data/goods";
 import { formatYen } from "@/lib/goods-utils";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminGoodsSalesPage() {
+  await verifyAdminPage();
+
   const [sales, donationTotal] = await Promise.all([getGoodsSales(), getGoodsDonationTotal()]);
   const totalAmount = sales.reduce((sum, row) => sum + row.amount, 0);
   const totalQuantity = sales.reduce((sum, row) => sum + row.quantity, 0);

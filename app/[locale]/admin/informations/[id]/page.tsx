@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { InformationForm } from "@/components/information-form";
 import { InformationCard } from "@/components/information-card";
 import { DeleteInformationButton } from "@/components/delete-information-button";
@@ -13,6 +14,8 @@ export default async function EditInformationPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const [information, categoriesTree, initialCategoryIds] = await Promise.all([
     getInformation(id),

@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import "server-only";
 import { db } from "@/db";
 import { blogs } from "@/db/schemas/blogs";
@@ -48,6 +49,8 @@ export const getMemberOnlyBlogs = async () => {
  * 全てのブログ一覧を取得（管理者向け）
  */
 export const getAllBlogs = async () => {
+  await verifyAdmin();
+
   return db.query.blogs.findMany({
     orderBy: [desc(sql`COALESCE(${blogs.publishedAt}, ${blogs.createdAt})`)],
     with: {

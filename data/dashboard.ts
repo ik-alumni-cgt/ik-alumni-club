@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import { db } from "@/db";
 import { members } from "@/db/schemas/member";
 import { blogs } from "@/db/schemas/blogs";
@@ -42,6 +43,8 @@ export type DashboardStats = {
 };
 
 export const getDashboardStats = async (): Promise<DashboardStats> => {
+  await verifyAdmin();
+
   const [memberStats, ...contentCounts] = await Promise.all([
     // 会員統計を1クエリで取得
     db

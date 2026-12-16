@@ -1,9 +1,12 @@
+import { verifyAdminPage } from "@/lib/session";
 import { ProfileMemberForm } from "@/components/admin/profile-member-form"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 
-export default function NewProfileMemberPage() {
+export default async function NewProfileMemberPage() {
+  await verifyAdminPage();
+
   return (
     <div className="max-w-3xl">
       <div className="mb-6">

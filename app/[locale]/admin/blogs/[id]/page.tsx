@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { BlogForm } from "@/components/blog-form";
 import { BlogCard } from "@/components/blog-card";
 import { DeleteBlogButton } from "@/components/delete-blog-button";
@@ -13,6 +14,8 @@ export default async function EditBlogPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const [blog, categoriesTree, initialCategoryIds] = await Promise.all([
     getBlog(id),

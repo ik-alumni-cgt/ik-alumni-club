@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { PhotoLibraryForm } from "@/components/photo-library-form";
 import { PhotoLibraryCard } from "@/components/photo-library-card";
 import { DeletePhotoLibraryButton } from "@/components/delete-photo-library-button";
@@ -13,6 +14,8 @@ export default async function EditPhotoLibraryPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const [photo, categoriesTree, initialCategoryIds] = await Promise.all([
     getPhoto(id),

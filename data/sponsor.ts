@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import { db } from "@/db"
 import { sponsors } from "@/db/schemas/sponsors"
 import { eq, desc } from "drizzle-orm"
@@ -5,6 +6,8 @@ import "server-only"
 
 // 全スポンサー回答一覧を取得（管理者用）
 export const getAllSponsors = async () => {
+  await verifyAdmin();
+
   return db.query.sponsors.findMany({
     orderBy: [desc(sponsors.createdAt)],
   })
@@ -20,6 +23,8 @@ export const getWebsiteConsentedSponsors = async () => {
 
 // 個別スポンサー回答を取得
 export const getSponsor = async (id: string) => {
+  await verifyAdmin();
+
   return db.query.sponsors.findFirst({
     where: eq(sponsors.id, id),
   })
