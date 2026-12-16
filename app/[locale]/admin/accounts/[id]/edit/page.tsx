@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { getAccountById } from "@/data/account";
 import { getAllMemberPlans } from "@/data/member-plan";
@@ -12,6 +13,8 @@ export default async function EditAccountPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const [account, memberPlansRaw] = await Promise.all([
     getAccountById(id),

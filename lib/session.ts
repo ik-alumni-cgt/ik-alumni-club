@@ -53,6 +53,40 @@ export const verifyOfficer = async() => {
 }
 
 /**
+ * 管理画面の page 用ガード。権限がなければトップへ送る。
+ * layout と page は並行して描画され、layout のリダイレクトでは page の処理も出力も止まらないため、
+ * 各 page の先頭で呼ぶ。
+ */
+export const verifyAdminPage = async() => {
+  const session = await verifySession();
+
+  const member = await db.query.members.findFirst({
+    where: eq(members.userId, session.user.id),
+    columns: { role: true },
+  });
+
+  if (member?.role !== "admin") {
+    redirect("/");
+  }
+}
+
+/**
+ * 役員画面の page 用ガード（admin または officer）。理由は verifyAdminPage と同じ。
+ */
+export const verifyOfficerPage = async() => {
+  const session = await verifySession();
+
+  const member = await db.query.members.findFirst({
+    where: eq(members.userId, session.user.id),
+    columns: { role: true },
+  });
+
+  if (member?.role !== "admin" && member?.role !== "officer") {
+    redirect("/");
+  }
+}
+
+/**
  * グッズ事前購入の運営権限（admin またはグッズ担当）
  */
 export const verifyGoodsStaff = async() => {

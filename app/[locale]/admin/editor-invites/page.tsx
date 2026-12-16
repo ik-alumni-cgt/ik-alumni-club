@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { setLocale } from "@/app/web/i18n/set-locale";
 import { EditorInviteManager } from "@/components/admin/editor-invite-manager";
 import { getEditorInvites } from "@/data/editor-invite";
@@ -10,6 +11,8 @@ export default async function EditorInvitesPage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  await verifyAdminPage();
+
   await setLocale(params);
 
   const invites = await getEditorInvites();

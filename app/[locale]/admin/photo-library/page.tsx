@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { getAllPhotos } from "@/data/photo-library";
 
@@ -6,6 +7,8 @@ import { ContentDataTable } from "@/components/admin/tables/content-data-table";
 import type { ContentForTable } from "@/components/admin/tables/columns/content-columns";
 
 export default async function AdminPhotoLibraryPage() {
+  await verifyAdminPage();
+
   const photos = await getAllPhotos();
 
   const data: ContentForTable[] = photos.map((photo) => ({

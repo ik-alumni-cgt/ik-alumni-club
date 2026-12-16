@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { getSchedule } from "@/data/schedule";
 import { ScheduleForm } from "@/components/schedule-form";
 import { getCategoriesTree, getScheduleCategoryIds } from "@/data/category";
@@ -8,6 +9,8 @@ export default async function EditSchedulePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const [schedule, categoriesTree, initialCategoryIds] = await Promise.all([
     getSchedule(id),

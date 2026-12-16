@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { CategoryForm } from "@/components/admin/category-form";
 import { Button } from "@/components/ui/button";
 import { getCategory, getParentCategories } from "@/data/category";
@@ -23,6 +24,8 @@ export default async function EditCategoryPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const [category, parentCategories] = await Promise.all([
     getCategory(id),

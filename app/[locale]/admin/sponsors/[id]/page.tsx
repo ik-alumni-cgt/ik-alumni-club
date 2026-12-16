@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { Button } from "@/components/ui/button"
 import { getSponsor } from "@/data/sponsor"
 import { ArrowLeft, CheckCircle, XCircle, Flag, Download } from "lucide-react"
@@ -22,6 +23,8 @@ export default async function SponsorDetailPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  await verifyAdminPage();
+
   const { id } = await params
   const sponsor = await getSponsor(id)
 

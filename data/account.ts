@@ -1,3 +1,4 @@
+import { verifyOfficer, verifyAdmin } from "@/lib/session";
 import { db } from "@/db";
 import { members } from "@/db/schemas/member";
 import { accounts } from "@/db/schemas/auth";
@@ -15,6 +16,8 @@ type AccountFilters = {
 
 // 全会員一覧を取得（管理者用、adminロールを除外）
 export const getAllAccounts = async (filters?: AccountFilters) => {
+  await verifyOfficer();
+
   const conditions = [];
 
   // adminロールは会員管理の対象外（システムアカウント管理で扱う）
@@ -73,6 +76,8 @@ export const getAllAccounts = async (filters?: AccountFilters) => {
 
 // 個別会員を取得（管理者用）
 export const getAccountById = async (id: string) => {
+  await verifyAdmin();
+
   const member = await db.query.members.findFirst({
     where: eq(members.id, id),
     with: {
@@ -114,6 +119,8 @@ export const getAccountById = async (id: string) => {
 
 // システムアカウント（adminロール）一覧を取得
 export const getSystemAccounts = async () => {
+  await verifyAdmin();
+
   const memberList = await db.query.members.findMany({
     with: {
       user: true,

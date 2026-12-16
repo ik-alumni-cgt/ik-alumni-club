@@ -1,3 +1,4 @@
+import { verifyAdmin } from "@/lib/session";
 import { db } from "@/db";
 import { informations } from "@/db/schemas/informations";
 import { categories } from "@/db/schemas/categories";
@@ -46,6 +47,8 @@ export const getNewsFilterCategories = async () => {
 
 // 全お知らせ一覧を取得（管理者用）
 export const getAllInformations = async () => {
+  await verifyAdmin();
+
   return db.query.informations.findMany({
     orderBy: [desc(informations.date)],
     with: {

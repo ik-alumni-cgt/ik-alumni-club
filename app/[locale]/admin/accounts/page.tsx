@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { getAllAccounts } from "@/data/account";
 import { AccountFilters } from "@/components/admin/account-filters";
 import { AccountsDataTable } from "@/components/admin/tables/accounts-data-table";
@@ -30,6 +31,8 @@ export default async function AdminAccountsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  await verifyAdminPage();
+
   const params = await searchParams;
 
   const status = VALID_STATUSES.includes(params.status as MemberStatus)

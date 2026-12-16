@@ -1,3 +1,4 @@
+import { verifyOfficerPage } from "@/lib/session";
 import { getAllAccounts } from "@/data/account";
 import { WelcomeGiftCheckbox } from "@/components/officer/welcome-gift-checkbox";
 import { Badge } from "@/components/ui/badge";
@@ -300,6 +301,8 @@ export default async function OfficerMembersPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  await verifyOfficerPage();
+
   const params = await searchParams;
 
   const paymentStatus = VALID_PAYMENT_STATUSES.includes(

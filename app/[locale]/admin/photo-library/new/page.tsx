@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { PhotoLibraryForm } from "@/components/photo-library-form";
 import { Button } from "@/components/ui/button";
 import { getCategoriesTree } from "@/data/category";
@@ -5,6 +6,8 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default async function NewPhotoLibraryPage() {
+  await verifyAdminPage();
+
   const categoriesTree = await getCategoriesTree();
 
   return (

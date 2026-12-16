@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { getPastEvent } from "@/data/past-event";
 import { PastEventForm } from "@/components/past-event-form";
 import { DeletePastEventButton } from "@/components/delete-past-event-button";
@@ -9,6 +10,8 @@ export default async function EditPastEventPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await verifyAdminPage();
+
   const { id } = await params;
   const [pastEvent, categoriesTree, initialCategoryIds] = await Promise.all([
     getPastEvent(id),

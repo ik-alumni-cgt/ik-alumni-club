@@ -1,3 +1,4 @@
+import { verifyAdminPage } from "@/lib/session";
 import { GoodsSettingsForm } from "@/components/admin/goods/goods-settings-form";
 import { getGoodsSettings } from "@/data/goods";
 import { toJstInputValue } from "@/lib/goods-utils";
@@ -5,6 +6,8 @@ import { toJstInputValue } from "@/lib/goods-utils";
 export const dynamic = "force-dynamic";
 
 export default async function AdminGoodsSettingsPage() {
+  await verifyAdminPage();
+
   const settings = await getGoodsSettings();
 
   return (
