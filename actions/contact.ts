@@ -11,16 +11,45 @@ import {
   sendContactNotificationEmail,
   sendContactConfirmationEmail,
 } from "@/lib/email";
+import { getRecentContactCountByEmail } from "@/data/contact";
+import { verifyTurnstileToken } from "@/lib/turnstile";
+
+// 同じメールアドレスから、直近 1 時間に受け付ける件数の上限
+const MAX_CONTACTS_PER_EMAIL_PER_HOUR = 3;
 
 type SubmitContactResult =
   | { success: true }
   | { success: false; error: string };
 
 export async function submitContact(
-  formData: ContactFormData
+  formData: ContactFormData,
+  turnstileToken: string
 ): Promise<SubmitContactResult> {
   try {
-    const data = contactFormSchema.parse(formData);
+    const parsed = contactFormSchema.safeParse(formData);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.issues[0]?.message ?? "入力内容を確認してください",
+      };
+    }
+    const data = parsed.data;
+
+    if (
+      typeof turnstileToken !== "string" ||
+      turnstileToken === "" ||
+      !(await verifyTurnstileToken(turnstileToken))
+    ) {
+      return { success: false, error: "確認に失敗しました。もう一度お試しください" };
+    }
+
+    const recentCount = await getRecentContactCountByEmail(data.email);
+    if (recentCount >= MAX_CONTACTS_PER_EMAIL_PER_HOUR) {
+      return {
+        success: false,
+        error: "お問い合わせが続いています。しばらく時間をおいてから、もう一度お試しください",
+      };
+    }
 
     await db.insert(contacts).values({
       name: data.name,
@@ -42,11 +71,8 @@ export async function submitContact(
     });
 
     await sendContactConfirmationEmail({
-      name: data.name,
       email: data.email,
       category: categoryLabel,
-      subject: data.subject,
-      body: data.body,
     });
 
     return { success: true };

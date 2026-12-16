@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { contactFormSchema, type ContactFormData } from "@/zod/contact";
@@ -8,6 +10,7 @@ import {
   CONTACT_CATEGORY_LABELS,
 } from "@/components/contact/constants";
 import { submitContact } from "@/actions/contact";
+import { TurnstileWidget } from "@/components/goods/turnstile-widget";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,9 +56,30 @@ export function ContactForm({ defaultName, defaultEmail }: ContactFormProps) {
   });
 
   const { isSubmitting } = form.formState;
+  const t = useTranslations("Goods");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileKey, setTurnstileKey] = useState(0);
 
   async function onSubmit(data: ContactFormData) {
-    const result = await submitContact(data);
+    if (!turnstileToken) {
+      toast.error(t("turnstileRequired"));
+      return;
+    }
+
+    let result: Awaited<ReturnType<typeof submitContact>>;
+    try {
+      result = await submitContact(data, turnstileToken);
+    } catch (error) {
+      console.error(error);
+      toast.error("送信に失敗しました", {
+        description: "時間をおいて、もう一度お試しください",
+      });
+      return;
+    } finally {
+      // トークンは 1 回しか使えないため、結果によらず取り直す
+      setTurnstileToken(null);
+      setTurnstileKey((key) => key + 1);
+    }
 
     if (result.success) {
       toast("お問い合わせを送信しました", {
@@ -177,6 +201,8 @@ export function ContactForm({ defaultName, defaultEmail }: ContactFormProps) {
                 </FormItem>
               )}
             />
+
+            <TurnstileWidget key={turnstileKey} onToken={setTurnstileToken} />
 
             <Button
               type="submit"
