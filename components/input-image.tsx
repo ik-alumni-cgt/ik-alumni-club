@@ -14,6 +14,7 @@ import Image from "next/image";
 import { useCallback, useState } from "react";
 import Cropper, { Area } from "react-easy-crop";
 import { useDropzone } from "react-dropzone";
+import { toast } from "sonner";
 
 type Props = {
   testid?: string;
@@ -39,7 +40,7 @@ type Props = {
   onChange: (value: string) => void;
   /**
    * 入力画像の最大サイズ
-   * デフォルトは4MB
+   * デフォルトは20MB（送信するのは resultWidth に切り抜いた後の画像）
    */
   maxSize?: number;
 };
@@ -47,7 +48,7 @@ type Props = {
 export function InputImage({
   width = "100%",
   aspectRatio = 1,
-  maxSize = 1024 * 1024 * 4, // 4MB
+  maxSize = 1024 * 1024 * 20, // 20MB
   resultWidth,
   value = "",
   onChange,
@@ -76,6 +77,20 @@ export function InputImage({
         setOpen(true);
       };
       reader.readAsDataURL(dropped[0]);
+    },
+    onDropRejected: (rejections) => {
+      const code = rejections[0]?.errors[0]?.code;
+      if (code === "file-too-large") {
+        toast.error(
+          `ファイルサイズが大きすぎます（最大${Math.round(maxSize / 1024 / 1024)}MB）`
+        );
+      } else if (code === "file-invalid-type") {
+        toast.error("JPEG、PNG、WebP の画像を選んでください");
+      } else if (code === "too-many-files") {
+        toast.error("画像は1枚ずつ選んでください");
+      } else {
+        toast.error("この画像は読み込めませんでした");
+      }
     },
   });
 
